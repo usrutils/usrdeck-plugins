@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 # Share a plugin
 
 > [!NOTE]
-> Submissions are not open yet, and the private way to report something is switched on together with them. Until then, some links on this page lead nowhere.
+> Submissions are not open yet. The [README](README.md) says when they are.
 
 You can send native plugins, HTML widgets, code for Custom and icon packs. There are two ways:
 

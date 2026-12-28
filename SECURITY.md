@@ -5,9 +5,6 @@ SPDX-License-Identifier: MIT
 
 # Report something harmful
 
-> [!NOTE]
-> Submissions are not open yet, and the private way to report something is switched on together with them. Until then, some links on this page lead nowhere.
-
 If a plugin in this collection steals data, damages something, hides what it does, or has a security hole, please tell us **privately**: [write a report](https://github.com/usrutils/usrdeck-plugins/security/advisories/new). Only the maintainers can read it.
 
 Please do not write the details into a public issue. They would help others to use the hole before people have removed the plugin.
