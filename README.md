@@ -26,10 +26,10 @@ SPDX-License-Identifier: MIT
   <a href="https://deck.usrutils.org/customize/html-widgets/">Write a widget</a>
 </p>
 
-[usrdeck](https://github.com/usrutils/usrdeck) is an editor and daemon for stream controllers on Linux and Windows. This repository is going to be the place where people share what they made for it.
+[usrdeck](https://github.com/usrutils/usrdeck) is an editor and daemon for stream controllers on Linux and Windows. Here, people share what they made for it.
 
 > [!NOTE]
-> **Submissions are not open yet.** The rules, the checks and the forms are being built right now. Please wait with pull requests until this note is gone.
+> **Submissions are not open yet.** The rules and the checks are here, and the last parts are still being tried out. Please wait with pull requests until this note is gone.
 
 ## What belongs here
 
@@ -38,7 +38,7 @@ SPDX-License-Identifier: MIT
 - **Code for the widget Custom:** HTML, CSS and JavaScript to paste into the editor
 - **Icon packs:** folders with SVG or PNG files
 
-The code of everything in here has to be free and open source, under a license that the [Open Source Initiative](https://opensource.org/licenses) has approved. Pictures, sounds and icons can also be under a Creative Commons license, and those can have terms of their own.
+**The code of everything in here is free and open source**, under a license that the [Open Source Initiative](https://opensource.org/licenses) has approved. Pictures, sounds and icons can also be under a Creative Commons license. Those can have terms of their own, such as "not for commercial use", and are then not open source. The catalogue says so at each entry.
 
 ## Install one
 
@@ -73,24 +73,40 @@ For an update, delete the old folder first. Your keys keep their settings. For a
 | <img src="assets/marks/compiled.svg" alt="" width="16" height="16"> Compiled, not built by us | You download a finished program from its author. We link to the source, but cannot tell whether the program was made from it |
 | <img src="assets/marks/problem.svg" alt="" width="16" height="16"> Problem found | Something is wrong with it. Do not install it for now |
 
-## Structure
+## Share yours
 
-| | |
-|---|---|
-| `plugins/` | One folder for each plugin. It belongs to its author, under the license named there |
-| `PLUGINS.md`, `REMOVED.md` | What is in the collection, and what is not any more. A script writes both |
-| `tools/` | The scripts that check entries and write the catalogue |
-| `tests/` | The tests of these scripts |
-| `assets/` | The pictures of this page |
+1. Make a folder `plugins/ID/` with your plugin, a preview picture and an [entry.toml](docs/entry.md).
+2. Run `python3 tools/check.py ID` and fix what it finds.
+3. Open a pull request and tick the boxes in its text.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains it step by step, and says what is allowed and what happens after that. You agree to the [terms](TERMS.md), which are one page.
+
+## What the checks do
+
+Every pull request goes through [our own rules](tools/check.py) and through ClamAV, Gitleaks, OSV-Scanner, Bandit and CodeQL. The whole collection goes through them again once a week. They look for programs and archives, hidden characters, obfuscated code, passwords, code that is loaded from elsewhere, and permissions or servers that an entry does not name. Nothing that people send is started for that. Then a person decides.
+
+**This finds known signs. It cannot prove that a plugin is harmless.** Some code will get past all of it.
+
+- A **native plugin** is a program. It can do everything that you can do, and usrdeck cannot stop it.
+- An **HTML widget** can only do what you allow it when usrdeck asks. Read that question.
+
+If something looks harmful, please [tell us privately](SECURITY.md). [REMOVED.md](REMOVED.md) lists what was taken out, and why.
 
 ## At your own risk
 
-Plugins in this repository come from their authors. usrutils does not make or support them and gives no guarantee for them. A native plugin is a program that runs with all rights of your user, so install only what you trust.
+The plugins come from their authors, who are responsible for them. usrutils does not make or support them and does not guarantee that they work or do no damage. Whether you install one is your decision. Keep a copy of files that matter to you.
 
 usrdeck and this collection are independent projects. They are not made, approved or supported by Elgato, Corsair or the makers of other devices, apps and services. Names of others are only used to say what something works with.
 
+If something in here belongs to you and is used without permission, [this is how you reach us](CONTRIBUTING.md#if-you-own-something-in-here).
+
 ## License
 
-The [MIT license](LICENSE) of this repository covers the scripts, texts and graphics that usrutils made for it. It does not cover the folders in `plugins/`, which keep the licenses of their authors, and it does not cover the usrdeck name and logo. For those, [all rights are reserved](assets/logo/LICENSE.txt).
+| | License |
+|---|---|
+| Scripts, workflows, texts and graphics of this repository | [MIT](LICENSE) |
+| The listings: `entry.toml`, and `PLUGINS.md`, which is made from them | MIT, as their authors agreed in the [terms](TERMS.md) |
+| Everything else in `plugins/ID/` | The license of its author, named in `entry.toml` |
+| The name usrdeck and the logo | [All rights reserved](assets/logo/LICENSE.txt) |
 
 usrdeck is part of [usrutils](https://github.com/usrutils).
