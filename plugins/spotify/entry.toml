@@ -1,0 +1,23 @@
+id = "spotify"
+name = "Controls for Spotify"
+kind = "included"
+author = "TRC-Loop"
+version = "1-rw"
+description = "Shows what the Spotify app plays, and controls it from keys, dials and the touch strip."
+license = "EUPL-1.2"
+category = "music"
+tags = ["player", "cover", "volume"]
+platforms = ["linux", "windows"]
+usrdeck = "1-rw"
+homepage = "https://deck.usrutils.org/guide/spotify/"
+source = "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/builtin/src/player"
+needs = ["the Spotify app"]
+account = "The Spotify app needs its own account. usrdeck does not ask for it."
+preview = "preview.png"
+
+listing = "MIT"
+terms = "2026-12-28"
+
+[[hosts]]
+name = "*"
+why = "Loads the picture of the cover. The player names the address"
