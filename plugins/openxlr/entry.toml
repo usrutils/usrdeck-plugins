@@ -1,0 +1,18 @@
+id = "openxlr"
+name = "Controls for OpenXLR"
+kind = "included"
+author = "TRC-Loop"
+version = "1-rw"
+description = "Volumes, mutes, outputs and the soundboard of the mixer OpenXLR."
+license = "EUPL-1.2"
+category = "music"
+tags = ["mixer", "volume", "mute", "soundboard"]
+platforms = ["linux"]
+usrdeck = "1-rw"
+homepage = "https://deck.usrutils.org/guide/openxlr/"
+source = "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/builtin/src/openxlr"
+needs = ["OpenXLR with openxlr-control"]
+preview = "preview.png"
+
+listing = "MIT"
+terms = "2026-12-28"
