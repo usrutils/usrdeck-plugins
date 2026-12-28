@@ -55,9 +55,22 @@ Never start a submitted plugin on your own computer before you have read it. For
 3. Make a branch with `plugins/ID/`, with the GitHub name of the author in `author`.
 4. Write the address of the issue into the commit message and the pull request, because the author agreed to the terms there. The check wants this link.
 
+## Merge it
+
+With an account that is an admin of this repository, a signed in [gh](https://cli.github.com) and the newest `main`:
+
+```sh
+git pull
+python3 tools/merge.py NUMBER
+```
+
+It wants a green `Result` for the newest commit, goes through our rules once more, and shows what is in the pull request and what a person has to look at. After your yes it merges exactly this commit and saves `PLUGINS.md`, `REMOVED.md` and `index.json` on `main`, signed off with the name and address that your git has. Nothing from the pull request is started.
+
+No workflow can write to `main`, so this has to be a person. If saving did not work, `python3 tools/merge.py --list` does only that part. Use it too after a merge on the website, or when the workflow **Catalogue** is red.
+
 ## After the merge
 
-- [ ] The catalogue shows the entry. The workflow **Catalogue** writes `PLUGINS.md` and `index.json`, which usrdeck reads, in about a minute.
+- [ ] The [catalogue](PLUGINS.md) shows the entry, and the workflow **Catalogue** is green. usrdeck reads `index.json`, where GitHub can need five minutes to show the new one.
 - [ ] The pull request has the label `state: approved`. The workflow **After a merge** sets it.
 - [ ] If it came from an issue: change `state: needs review` to `state: approved` there by hand, say thank you with a link to the entry, and close it.
 
@@ -91,7 +104,11 @@ Sometimes a rule is wrong about a file. Do not weaken the rule for everybody. Ad
 4. Ask yourself whether a check could have found it, and add a rule with a test.
 5. If people could have lost data, write it where they will see it, such as the release notes of usrdeck.
 
-If you are not sure yet, add the entry to [problems.toml](problems.toml), which puts a warning into the catalogue. `digest` is what `python3 tools/catalogue.py --digest ID` prints, `since` is the date, and `text` is one short sentence that people see in usrdeck.
+If you are not sure yet, put a warning into the catalogue. It goes into [problems.toml](problems.toml), and people see the text in usrdeck:
+
+```sh
+python3 tools/merge.py --problem ID --text "One short sentence"
+```
 
 ## Questions about rights
 
@@ -111,4 +128,4 @@ The files are still in `plugins/`, so delete the folder too if they should not b
 
 ## The weekly scan
 
-Every week, all scans run again over the whole collection, because their rules and signatures get better. If one finds something, the entry gets a warning in the catalogue and an issue with the highest priority is opened. Look at the run, decide, and delete the warning from `problems.toml` when it is solved.
+Every week, all scans run again over the whole collection, because their rules and signatures get better. If one finds something, an issue with the highest priority is opened. It names the command that puts a warning at these entries, because the scan itself cannot change the catalogue. Look at the run and decide. When it is solved, delete the warning from `problems.toml` in a pull request.

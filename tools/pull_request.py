@@ -96,7 +96,7 @@ class PullRequest:
         ids, others = sort_paths(path for _, path in self.changes)
         for path in others:
             if path in GENERATED:
-                self.add("error", "generated", path, "is written by a script after each merge. Leave it as it is")
+                self.add("error", "generated", path, "is written by a script at each merge. Leave it as it is")
         others = [path for path in others if path not in GENERATED]
         if ids and others:
             for path in others:

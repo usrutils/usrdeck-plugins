@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 usrutils
 SPDX-License-Identifier: MIT
 
-A script writes this file after each merge. Do not edit it: tools/catalogue.py
+A script writes this file at each merge. Do not edit it: tools/catalogue.py
 -->
 
 # Removed

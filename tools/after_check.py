@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 usrutils
 # SPDX-License-Identifier: MIT
 
-"""Labels and one comment after the check of a pull request, and a warning after the weekly scan.
+"""Labels and one comment after the check of a pull request, and an issue after the weekly scan.
 
 This is the only script that may write, so it never sees files of a pull request on the disk. It
 asks GitHub for the names of the files and for entry.toml, and takes both only as text.
@@ -23,7 +23,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import catalogue  # noqa: E402
 import common  # noqa: E402
 import github  # noqa: E402
 import licenses  # noqa: E402
@@ -205,22 +204,6 @@ def read_problems(folder, listed):
     return sorted(name for name in names if name in listed and common.ID.fullmatch(name))
 
 
-def add_warnings(names, listed, root):
-    """Puts entries into problems.toml, which the catalogue shows. Gives the new ones."""
-    path = root / "problems.toml"
-    known = {(p.get("id"), p.get("digest")) for p in common.read_toml(path, common.MIB)[0].get("problems", [])}
-    new = []
-    for name in names:
-        digest = common.digest(root / "plugins" / name, listed[name])
-        if (name, digest) not in known:
-            new.append(name)
-            with open(path, "a", encoding="utf-8") as file:
-                file.write(f'\n[[problems]]\nid = "{name}"\ndigest = "{digest}"\n'
-                           f'since = "{datetime.date.today().isoformat()}"\n'
-                           'text = "The weekly scan has found something. It can be a false alarm."\n')
-    return new
-
-
 def after_collection(run, path):
     listed = common.load_all(common.HERE)
     names = read_problems(path, listed)
@@ -230,7 +213,8 @@ def after_collection(run, path):
     address = f"https://github.com/{common.REPOSITORY}/actions/runs/{int(run['id'])}"
     if names:
         what = "The weekly scan has found something in these entries:\n\n" + "\n".join(f"- {n}" for n in names) + \
-               "\n\nThe catalogue says not to install them until somebody has looked at it. It can be a false alarm. " \
+               "\n\nIt can be a false alarm. Until somebody has looked at it, a maintainer can put a warning into the " \
+               f"catalogue:\n\n```sh\npython3 tools/merge.py --problem {' '.join(names)}\n```\n\n" \
                "Please do not write details about a hole here."
     else:
         what = "The weekly scan did not finish, so nobody knows whether everything is fine. Please run it again."
@@ -242,10 +226,6 @@ def after_collection(run, path):
     else:
         api(f"{PLACE}/issues", "POST", {"title": "The weekly scan needs a look", "body": body,
                                         "labels": ["priority: 1 harmful", "type: problem"]})
-    if add_warnings(names, listed, common.HERE):
-        for name, text in catalogue.pages(common.HERE).items():
-            (common.HERE / name).write_text(text, encoding="utf-8")
-        github.hand_over(["PLUGINS.md", "index.json", "problems.toml"])
     return print("The issue is up to date")
 
 

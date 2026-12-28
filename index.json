@@ -1,6 +1,6 @@
 {
  "format": 1,
- "note": "Written by tools/catalogue.py after each merge. Do not edit it. docs/index.md describes it",
+ "note": "Written by tools/catalogue.py at each merge. Do not edit it. docs/index.md describes it",
  "name": "usrdeck-plugins",
  "homepage": "https://github.com/usrutils/usrdeck-plugins",
  "commit": "b1723bfca222f060a8716ea97f8c719d96f279afd920497000ed50229ea415e5",

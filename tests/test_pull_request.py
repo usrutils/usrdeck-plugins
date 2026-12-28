@@ -13,6 +13,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 
 import after_check  # noqa: E402
 import common  # noqa: E402
+import merge  # noqa: E402
 import pull_request  # noqa: E402
 from samples import HERE, TERMS, Case, toml  # noqa: E402
 
@@ -253,9 +254,8 @@ class Weekly(Case):
     def test_a_warning_comes_once(self):
         self.html()
         self.write({"problems.toml": "# Text\n"})
-        listed = common.load_all(self.root)
-        self.assertEqual(after_check.add_warnings(["sample"], listed, self.root), ["sample"])
-        self.assertEqual(after_check.add_warnings(["sample"], listed, self.root), [])
+        self.assertEqual(merge.add_warnings(["sample"], self.root), ["sample"])
+        self.assertEqual(merge.add_warnings(["sample"], self.root), [])
         some = common.read_toml(self.root / "problems.toml")[0]["problems"]
         self.assertEqual([one["id"] for one in some], ["sample"])
 

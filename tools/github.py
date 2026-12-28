@@ -4,11 +4,9 @@
 """Talks to GitHub through `gh`, without a shell."""
 
 import json
-import os
 import subprocess
-from pathlib import Path
 
-from common import HERE, REPOSITORY
+from common import REPOSITORY
 
 PLACE = f"repos/{REPOSITORY}"
 
@@ -36,23 +34,3 @@ def api(path, method="GET", data=None, raw=False, pages=False):
         return done.stdout
     answer = json.loads(done.stdout or b"null")
     return [one for page in answer for one in page] if pages else answer
-
-
-def hand_over(names):
-    """Puts files of the checkout into a folder if they changed. The job in save.yml, which has the
-    key for main and sees nothing else, takes them from there."""
-    changed = subprocess.run(["git", "status", "--porcelain", "--", *names], cwd=HERE, capture_output=True,
-                             text=True, check=True).stdout
-    if not changed:
-        print("Nothing has changed")
-        return
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True,
-                          check=True).stdout
-    folder = Path(os.environ["RUNNER_TEMP"]) / "catalogue"
-    folder.mkdir()
-    (folder / "base").write_text(head, encoding="utf-8")
-    for name in names:
-        (folder / name).write_bytes((HERE / name).read_bytes())
-    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-        output.write("changed=true\n")
-    print("The next job saves it")

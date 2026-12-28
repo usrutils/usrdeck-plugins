@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 usrutils
 # SPDX-License-Identifier: MIT
 
-# Entries that the catalogue warns about or hides. The weekly scan adds to it, and the owner takes
-# an entry out when it is solved. REVIEWING.md says how.
+# Entries that the catalogue warns about or hides. `python3 tools/merge.py --problem ID` adds to
+# it, and the owner takes an entry out when it is solved. REVIEWING.md says how.

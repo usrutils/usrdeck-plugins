@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # index.json
 
-[index.json](../index.json) has the same content as the [catalogue](../PLUGINS.md), for programs. A script writes both after each merge, so nobody edits it by hand. This page is for people who want to read it, or who want to run a source of their own.
+[index.json](../index.json) has the same content as the [catalogue](../PLUGINS.md), for programs. A maintainer writes both with a script at each merge, so nobody edits it by hand. This page is for people who want to read it, or who want to run a source of their own.
 
 ## A source of your own
 

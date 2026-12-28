@@ -29,7 +29,7 @@ HEAD = """<!--
 SPDX-FileCopyrightText: 2026 usrutils
 SPDX-License-Identifier: MIT
 
-A script writes this file after each merge. Do not edit it: tools/catalogue.py
+A script writes this file at each merge. Do not edit it: tools/catalogue.py
 -->
 
 """
@@ -249,7 +249,7 @@ def index_page(root, commit, date, files):
     removed = common.read_toml(root / "removed.toml", common.MIB)[0].get("removed", [])
     return json.dumps({
         "format": FORMAT,
-        "note": "Written by tools/catalogue.py after each merge. Do not edit it. docs/index.md describes it",
+        "note": "Written by tools/catalogue.py at each merge. Do not edit it. docs/index.md describes it",
         "name": "usrdeck-plugins",
         "homepage": f"https://github.com/{common.REPOSITORY}",
         "commit": commit,

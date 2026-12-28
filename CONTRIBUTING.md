@@ -33,13 +33,13 @@ You can send native plugins, HTML widgets, code for Custom and icon packs. There
 
 The `-s` adds a line `Signed-off-by`. With it you confirm the [Developer Certificate of Origin](https://developercertificate.org/), which says that you may share what you send. The line has a name and a mail address in it that everybody can read. The name can be your GitHub name, and the address can be the one that GitHub offers in its [mail settings](https://github.com/settings/emails) to hide your own.
 
-Do not change `PLUGINS.md` and `index.json`. A script does that after the merge.
+Do not change `PLUGINS.md` and `index.json`. A maintainer updates them with a script, together with the merge.
 
 ## What happens then
 
 1. **Checks** run on your pull request. They read your files and never start them. If something has to be fixed, the comment under your pull request links to the list. Push again, and they run again.
 2. **A person** looks at it: the owner of usrutils, or somebody the owner asked. [REVIEWING.md](REVIEWING.md) is what they go through, so you can look at it first.
-3. After the merge it is **listed** in the [catalogue](PLUGINS.md). Nothing is merged automatically, whatever the checks say.
+3. A maintainer merges it and updates the [catalogue](PLUGINS.md). Then it is **listed**. Nothing is merged automatically, whatever the checks say.
 4. If somebody has also read all files, it is marked as **reviewed at this version**.
 
 This is a free-time project, so there is no promise how long it takes. Harmful plugins come first, then security updates, broken plugins, updates, and new plugins. Small plugins with few permissions are quicker to read.
