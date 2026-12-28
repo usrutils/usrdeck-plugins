@@ -54,6 +54,7 @@ def report(title, findings, options, what=""):
         with open(options.summary, "a", encoding="utf-8") as file:
             file.write("\n".join(lines) + "\n\n")
     if options.problems:
-        some = sorted({(plugin_of(f), f.rule) for f in findings if f.level == "error" and plugin_of(f)})
+        some = sorted({(plugin_of(f), f.rule) for f in findings
+                       if f.level == "error" and plugin_of(f) and f.rule != "unreachable"})
         options.problems.write_text(json.dumps([{"id": i, "rule": r} for i, r in some]), encoding="utf-8")
     return 1 if errors else 0

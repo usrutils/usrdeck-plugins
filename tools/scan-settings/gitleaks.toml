@@ -1,0 +1,5 @@
+# The usual rules of Gitleaks. This file is given to it so that it does not read one from a plugin.
+title = "usrdeck-plugins"
+
+[extend]
+useDefault = true
