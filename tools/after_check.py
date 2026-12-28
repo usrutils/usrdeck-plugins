@@ -245,7 +245,7 @@ def after_collection(run, path):
     if add_warnings(names, listed, common.HERE):
         for name, text in catalogue.pages(common.HERE).items():
             (common.HERE / name).write_text(text, encoding="utf-8")
-        github.commit("docs: warn about entries that the weekly scan found", ["PLUGINS.md", "index.json", "problems.toml"])
+        github.hand_over(["PLUGINS.md", "index.json", "problems.toml"])
     return print("The issue is up to date")
 
 

@@ -1,7 +1,6 @@
 # Writes PLUGINS.md, REMOVED.md and index.json after a merge.
 #
-# If the rules of the main branch do not let this workflow save, the owner can add the secret
-# CATALOGUE_TOKEN: a fine-grained token for this repository only, with "Contents: Read and write".
+# This only reads. save.yml, which has the key for the main branch, takes the three files from here.
 
 name: Catalogue
 
@@ -23,8 +22,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.new.outputs.changed }}
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,7 +33,20 @@ jobs:
           # index.json names the commit that has the files.
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 -I tools/publish.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CATALOGUE_TOKEN: ${{ secrets.CATALOGUE_TOKEN }}
+      - id: new
+        run: python3 -I tools/publish.py
+      - if: steps.new.outputs.changed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalogue
+          path: ${{ runner.temp }}/catalogue
+          if-no-files-found: error
+          retention-days: 1
+
+  save:
+    name: Save
+    needs: write
+    if: needs.write.outputs.changed
+    permissions: {}
+    uses: ./.github/workflows/save.yml
+    secrets: inherit
