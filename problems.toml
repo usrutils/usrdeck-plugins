@@ -1,2 +1,5 @@
-# Entries that a weekly scan has found something in. The catalogue says not to install them.
-# tools/after_check.py adds to it. The owner removes an entry when it is solved.
+# SPDX-FileCopyrightText: 2026 usrutils
+# SPDX-License-Identifier: MIT
+
+# Entries that the catalogue warns about or hides. The weekly scan adds to it, and the owner takes
+# an entry out when it is solved. REVIEWING.md says how.

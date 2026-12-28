@@ -110,6 +110,10 @@ def plugins_page(root):
     entries = common.load_all(root)
     reviews = common.read_toml(root / "reviews.toml", common.MIB)[0].get("reviews", [])
     problems = common.read_toml(root / "problems.toml", common.MIB)[0].get("problems", [])
+    # Out of sight while somebody looks at it, for example at a question about rights.
+    for one in problems:
+        if one.get("hide") is True:
+            entries.pop(one.get("id"), None)
     count = len(entries)
     lines = [HEAD + "# Plugins", "",
              "What the marks mean, how to install something, and what to look out for is in the "

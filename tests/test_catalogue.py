@@ -46,6 +46,11 @@ class Catalogue(Case):
         self.assertIn("Do not install", catalogue.plugins_page(self.root))
         self.assertNotIn("Reviewed", catalogue.plugins_page(self.root))
 
+    def test_an_entry_can_be_hidden(self):
+        self.html()
+        self.write({"problems.toml": table("problems", {"id": "sample", "hide": True})})
+        self.assertNotIn("sample", catalogue.plugins_page(self.root))
+
     def test_artwork_says_its_terms(self):
         self.icons(artwork=[{"license": "CC-BY-NC-ND-4.0", "files": ["*"], "author": "Mia", "changed": False,
                              "source": "https://example.org/art",
