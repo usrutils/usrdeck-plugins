@@ -89,26 +89,13 @@ jobs:
         run: base/tools/scanners.sh clamav gitleaks osv
       - name: Viruses
         if: ${{ !cancelled() }}
-        run: |
-          code=0
-          clamscan --recursive --infected --no-summary --follow-dir-symlinks=0 --follow-file-symlinks=0 \
-            --alert-exceeds-max=yes sent/plugins > clamav.txt || code=$?
-          base/tools/show.sh clamav clamav.txt "$code" sent
+        run: base/tools/scan.sh clamav sent
       - name: Secrets
         if: ${{ !cancelled() }}
-        run: |
-          code=0
-          scanners/gitleaks dir sent/plugins --config base/tools/scan-settings/gitleaks.toml \
-            --gitleaks-ignore-path base/tools/scan-settings --ignore-gitleaks-allow --redact --no-banner \
-            --log-level error --exit-code 0 --report-format json --report-path gitleaks.json || code=$?
-          base/tools/show.sh gitleaks gitleaks.json "$code" sent
+        run: base/tools/scan.sh gitleaks sent
       - name: Known holes in dependencies
         if: ${{ !cancelled() }}
-        run: |
-          code=0
-          scanners/osv-scanner scan source --recursive --no-ignore --config base/tools/scan-settings/osv.toml \
-            --format json --output-file osv.json sent/plugins 2> osv.log || code=$?
-          base/tools/show.sh osv osv.json "$code" sent
+        run: base/tools/scan.sh osv sent
       - *problems
 
   code:
@@ -125,11 +112,7 @@ jobs:
         run: base/tools/scanners.sh bandit
       - name: Python
         if: ${{ !cancelled() }}
-        run: |
-          code=0
-          scanners/python/bin/bandit --recursive sent/plugins --ini base/tools/scan-settings/bandit.ini \
-            --ignore-nosec --exit-zero --quiet --format json --output bandit.json || code=$?
-          base/tools/show.sh bandit bandit.json "$code" sent
+        run: base/tools/scan.sh bandit sent
       - name: Prepare CodeQL
         if: ${{ !cancelled() }}
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -146,7 +129,7 @@ jobs:
           output: codeql
       - name: Show it
         if: ${{ !cancelled() }}
-        run: base/tools/show.sh codeql codeql/javascript.sarif 0 sent
+        run: base/tools/scan.sh codeql sent
       - *problems
 
   linked:
@@ -169,11 +152,7 @@ jobs:
         run: base/tools/scanners.sh clamav
       - name: Viruses
         if: ${{ !cancelled() && hashFiles('linked/*.data') != '' }}
-        run: |
-          code=0
-          clamscan --recursive --infected --no-summary --alert-exceeds-max=yes --max-filesize=200M \
-            --max-scansize=800M linked > clamav.txt || code=$?
-          base/tools/show.sh clamav clamav.txt "$code" linked
+        run: base/tools/scan.sh clamav linked linked
       - *problems
 
   # The one to ask for in the rules of the main branch.

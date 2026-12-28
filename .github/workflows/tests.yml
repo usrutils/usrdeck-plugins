@@ -34,3 +34,17 @@ jobs:
       - name: Is the list of licenses still the current one?
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 tools/licenses.py
+
+  scanners:
+    name: Do the scanners find something?
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tools/scanners.sh clamav gitleaks osv bandit
+      - run: python3 tools/try_scanners.py
