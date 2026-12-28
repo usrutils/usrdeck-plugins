@@ -1,0 +1,2 @@
+# Entries that a weekly scan has found something in. The catalogue says not to install them.
+# tools/after_check.py adds to it. The owner removes an entry when it is solved.

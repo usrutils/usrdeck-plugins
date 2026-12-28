@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 usrutils
+# SPDX-License-Identifier: MIT
+
+# What is not in the collection any more. tools/catalogue.py makes REMOVED.md from it. No names of
+# people in here.
+#
+# [[removed]]
+# id = "example"
+# name = "Example"
+# date = "2026-12-28"
+# versions = "1.0 to 1.2"
+# why = "harmful"            # harmful, rights, broken or author
+# what = "It sent the names of open windows to a server."
+# todo = "Remove the folder example.usrdeck and reload the plugins."
