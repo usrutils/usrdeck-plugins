@@ -41,7 +41,7 @@ terms = "2026-12-28"
 | Key | |
 |---|---|
 | `id` | The name of the folder: small letters, digits and `-`. It stays the same forever |
-| `name`, `version` | The same as in `plugin.toml` or `widget.toml` |
+| `name`, `version` | The same as in `plugin.toml` or `widget.toml`. The name can say what it works with, such as "Controls for Spotify", but cannot be only the name of another product |
 | `kind` | See [below](#kinds) |
 | `author` | Your name on GitHub. Nothing else about you is needed, so please leave out mail addresses |
 | `description` | One sentence, 160 characters at most |
@@ -68,6 +68,7 @@ terms = "2026-12-28"
 | `icons` | An [icon pack](https://deck.usrutils.org/customize/icon-packs/) with a `pack.toml` | `ID/` |
 | `compiled` | A native plugin that has to be built. [Only a link](#links) | None |
 | `other-app` | A plugin in the format of the Stream Deck app. [Only a link](#links) | None |
+| `included` | A plugin that is [a part of usrdeck](#part-of-usrdeck). Only for maintainers | None |
 
 ## Permissions
 
@@ -135,6 +136,17 @@ sha256 = "the checksum of this file"
 The source has to be public on GitHub, GitLab or Codeberg, with the same license as in the entry. If you replace the file later, the checksum does not fit any more and the entry gets a warning. So make a new release and a new version instead.
 
 For `other-app`, the license has to allow people to use the plugin outside of the Stream Deck app. usrdeck does not run protected plugins, so those cannot be listed.
+
+## Part of usrdeck
+
+Some plugins are built into usrdeck, such as the weather. They are in the catalogue so that people find them, with nothing to install. Only maintainers of this repository send such an entry, and the check makes sure of it.
+
+- `id` is the name of the plugin in usrdeck. Nobody else can use these ids.
+- `source` is its folder in the repository of usrdeck, at a full commit that is public.
+- `homepage` is its page in the guide on deck.usrutils.org.
+- `version` and `usrdeck` are both the first version of usrdeck that this entry is right for.
+- `[[hosts]]` names its servers. Here the name can be `"*"`, when another program names the address, such as a music player for its covers.
+- There are no files beside `entry.toml` and the preview.
 
 ## Limits
 

@@ -129,6 +129,9 @@ class PullRequest:
         new, problem = common.read_toml(self.submission / path)
         if problem:
             return
+        if new.get("kind") == "included" and not self.is_maintainer:
+            self.add("error", "owner", path, "the kind included is for plugins that are a part of usrdeck. Only "
+                                             "maintainers send those")
         author = str(new.get("author", ""))
         if author.lower() != self.author.lower() and not self.is_maintainer:
             self.add("error", "owner", path, "author has to be the name of the account that sends this")

@@ -42,6 +42,12 @@ Never start a submitted plugin on your own computer before you have read it. For
 - [ ] Run the workflow **VirusTotal** with the number of the pull request, if the key for it is set. It only asks for the checksum and uploads nothing.
 - [ ] The mark stays **Listed**, unless you have built the file yourself and got the same one.
 
+### Plugins that are a part of usrdeck
+
+- [ ] The source and the page in the guide open without signing in.
+- [ ] Servers, accounts and programs in the entry are what the code at this commit uses.
+- [ ] When a new version of usrdeck changes one of these, the entry gets the new commit and version.
+
 ### Plugins from the form
 
 1. Check that all boxes in the issue are ticked.

@@ -63,8 +63,9 @@ LICENSE_NAME = re.compile(r"(?i)(?:LICEN[CS]E|COPYING)(?:[.-][\w.-]+)?")
 ABOUT_FILES = {"plugin.toml", "widget.toml", "pack.toml", "entry.toml"}
 SVG_CODE = re.compile(r"(?i)<script|\son[a-z]+\s*=|javascript:|<foreignObject|<!ENTITY|<\?xml-stylesheet")
 SVG_OUTSIDE = re.compile(r"(?i)(?:href|src)\s*=\s*[\"']\s*(?!#|data:image/)[^\"'\s]|url\(\s*[\"']?(?!#)[^)\s]|@import")
-RESERVED = {"builtin", "web", "strip", "image", "usrdeck", "usrutils", "spotify", "tidal", "openxlr",
-            "discord", "weather", "soundboard"}
+RESERVED = {"builtin", "web", "strip", "image", "usrdeck", "usrutils", *common.BUILT_IN}
+SOURCE_OF_USRDECK = re.compile(rf"https://github\.com/usrutils/usrdeck/tree/{common.COMMIT.pattern}/[a-z0-9_/-]+")
+GUIDE = re.compile(r"https://deck\.usrutils\.org/guide/[a-z0-9-]+/")
 WINDOWS_NAMES = re.compile(r"(?i)(?:con|prn|aux|nul|com\d|lpt\d)(?:\..*)?")
 SETTINGS_OF_TOOLS = {"osv-scanner.toml", "bandit.yaml", "bandit.yml", "gitleaks.toml", "sonar-project.properties"}
 
@@ -321,7 +322,9 @@ class Check:
 
         if entry["id"] != self.name or not common.ID.fullmatch(self.name):
             self.error("id", "id has to be the name of the folder: small letters, digits and -, at most 40")
-        if self.name in RESERVED:
+        if entry["kind"] == "included":
+            self.check_included()
+        elif self.name in RESERVED:
             self.error("id", f"{self.name} belongs to usrdeck itself. Choose another id")
         if entry["kind"] not in common.KINDS:
             self.error("entry", f"kind has to be one of {', '.join(common.KINDS)}")
@@ -400,7 +403,10 @@ class Check:
         raw = self.files.get("entry.toml", b"").decode("utf-8", "replace")
         if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", raw):
             self.error("personal", "leave out mail addresses. The name on GitHub is enough")
-        if rules.BRANDS.search(entry["name"]):
+        if rules.BRANDS.fullmatch(entry["name"].strip()):
+            self.error("brand", "the name is only the name of another product. Say what it does, such as "
+                                f"\"Controls for {entry['name'].strip()}\"")
+        elif rules.BRANDS.search(entry["name"]):
             self.look("brand", "the name has the name of another product in it. It must not look like it "
                                "comes from there, so \"for …\" is better, or a name of its own")
         if rules.BIG_WORDS.search(entry["name"] + " " + entry["description"]):
@@ -437,8 +443,27 @@ class Check:
                 self.look("permission", f"{name} gives away the whole account of the user. Is there "
                                         "another way?")
         for one in self.entry["hosts"]:
+            if one["name"] == "*" and self.entry["kind"] == "included":
+                continue  # Another program names the address, so nobody knows it before
             if not is_server(one["name"]):
                 self.error("host", f"{one['name']!r} is not the name of a server, such as example.org")
+
+    def check_included(self):
+        """A plugin that is a part of usrdeck. pull_request.py makes sure that a maintainer sends it."""
+        entry = self.entry
+        if self.name not in common.BUILT_IN:
+            self.error("id", f"with the kind included, id has to be one of {', '.join(common.BUILT_IN)}")
+        if not SOURCE_OF_USRDECK.fullmatch(entry.get("source", "")):
+            self.error("entry", "source has to be the folder in usrdeck at a full commit, such as "
+                                "https://github.com/usrutils/usrdeck/tree/COMMIT/crates/weather")
+        if not GUIDE.fullmatch(entry.get("homepage", "")):
+            self.error("entry", "homepage has to be its page in the guide, such as "
+                                "https://deck.usrutils.org/guide/weather/")
+        if entry["version"] != entry["usrdeck"]:
+            self.error("entry", "version has to be the same as usrdeck, because it has no version of its own")
+        for key in ("permissions", "artwork", "parts"):
+            if entry[key]:
+                self.error("entry", f"{key} is not for the kind included")
 
     def check_link(self):
         link = self.entry.get("linked")
@@ -467,7 +492,7 @@ class Check:
             is_known = top == payload if rest else (
                 top in ("entry.toml", "README.md", entry["preview"]) or LICENSE_NAME.fullmatch(top))
             if not is_known and not (rest and top == "LICENSES"):
-                where = f"Put it into {payload}/" if payload else "Entries with a link have no files"
+                where = f"Put it into {payload}/" if payload else "This kind has no files of its own"
                 self.error("folder", f"does not belong here. {where}", name)
         if payload and not any(name.startswith(payload + "/") for name in self.files):
             self.error("folder", f"needs the folder {payload}/ with the {common.KINDS[entry['kind']][0]}", "")
@@ -594,7 +619,7 @@ class Check:
         payload = common.payload_name(entry)
         own = [n for n in self.files if n not in named and
                (n == entry["preview"] or payload and n.startswith(payload + "/"))]
-        needs = entry["kind"] in common.LINKED or any(
+        needs = not payload or any(
             self.is_code(n) or PurePosixPath(n).suffix.lower() in ARTWORK_FILES | FONT_FILES
             for n in own if n != entry["preview"])
         if not entry.get("license"):
@@ -602,7 +627,7 @@ class Check:
                 self.error("license", "needs license, the SPDX id of an open source license for the code, "
                                       "such as MIT")
             return
-        if not self.check_code_license(entry["license"], "") or entry["kind"] in common.LINKED:
+        if not self.check_code_license(entry["license"], "") or not payload:
             return
         texts = {n: self.files[n].decode("utf-8", "replace") for n in self.files
                  if LICENSE_NAME.fullmatch(PurePosixPath(n).name) or "LICENSES/" in n}

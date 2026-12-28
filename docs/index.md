@@ -45,6 +45,10 @@ These are the same as in [entry.toml](entry.md): `id`, `name`, `kind`, `author`,
 
 With the kinds `compiled` and `other-app` there is only the link: `files` is empty, and `linked` has `source`, `commit`, `file` and `sha256`. The file in the link comes from its author and not from this source.
 
+The kind `included` is a plugin that is built into usrdeck. Show it as included and offer nothing to install: `folder`, `base` and `linked` are `null`, and `files` is empty. `homepage` is its page in the guide, and `id` is the name of the plugin in usrdeck. In `hosts`, the name can be `*`, which means any server.
+
+New kinds can come without a new `format`. Show an entry with a kind that you do not know, or leave it out, but do not install it, and go on with the others.
+
 Entries that are hidden while somebody looks at them are left out.
 
 ## Files

@@ -84,8 +84,8 @@ def artwork(entry):
 
 def row(entry, digest, reviews, problems):
     name, kind = entry["id"], entry["kind"]
-    linked = kind in common.LINKED
-    title = f"**[{md(entry['name'])}](plugins/{name})** {md(entry['version'])}"
+    linked, is_included = kind in common.LINKED, kind == "included"
+    title = f"**[{md(entry['name'])}](plugins/{name})**" + ("" if is_included else f" {md(entry['version'])}")
     lines = [f"{title} by [{md(entry['author'])}](https://github.com/{entry['author']})", md(entry["description"])]
     systems = [label + (" (tested)" if key in entry.get("tested", []) else "")
                for key, label in common.PLATFORMS.items() if key in entry["platforms"]]
@@ -108,14 +108,22 @@ def row(entry, digest, reviews, problems):
             what = "uses this plugin"
         lines.append(f"Wants `{one['name']}`, {what}: {md(one['why'])}")
     for one in entry.get("hosts", []):
-        lines.append(f"Uses `{one['name']}`: {md(one['why'])}")
+        where = "any server" if one["name"] == "*" else f"`{one['name']}`"
+        lines.append(f"Uses {where}: {md(one['why'])}")
     if linked:
         link = entry["linked"]
         lines.append(mark("compiled", "Compiled, not built by us" if kind == "compiled" else
                           "Made for another app, not in this repository"))
         lines.append(f"[File]({link['file']}) with SHA-256 `{link['sha256']}`, "
                      f"[source]({link['source']}/tree/{link['commit']})")
-    lines.append(state(entry, digest, reviews, problems))
+    if is_included:
+        lines.append(f"[Guide]({entry['homepage']}), [source]({entry['source']})")
+        lines.append(mark("included", "Comes with usrdeck, nothing to install"))
+        # Nobody reviews it here, but a warning has to be seen.
+        if look_up(entry, digest, reviews, problems)[0]:
+            lines.append(mark("problem", "**Problem found. Do not use it for now**"))
+    else:
+        lines.append(state(entry, digest, reviews, problems))
     picture = f'<img src="plugins/{name}/{entry["preview"]}" alt="" width="300">'
     return f"| {picture} | {'<br>'.join(lines)} |"
 
@@ -134,21 +142,31 @@ def read_all(root):
 
 def plugins_page(root):
     entries, reviews, problems = read_all(root)
-    count = len(entries)
+    included = [e for e in entries.values() if e["kind"] == "included"]
+    others = [e for e in entries.values() if e["kind"] != "included"]
+    count = len(others)
+
+    def table(some):
+        some = sorted(some, key=lambda e: e["name"].lower())
+        return ["| | |", "|---|---|",
+                *(row(e, common.digest(root / "plugins" / e["id"], e), reviews, problems) for e in some), ""]
+
     lines = [HEAD + "# Plugins", "",
              "What the marks mean, how to install something, and what to look out for is in the "
              "[README](README.md). Everything in here comes from its author, and usrutils gives no guarantee for it.",
              ""]
-    if not entries:
+    if not others:
         lines += ["There is nothing in here yet.", ""]
     else:
-        lines += [f"{count} {'entry' if count == 1 else 'entries'} so far.", ""]
+        lines += [f"{count} {'entry' if count == 1 else 'entries'} so far."
+                  + (" What usrdeck brings itself is [at the end](#comes-with-usrdeck)." if included else ""), ""]
     for key, title in common.CATEGORIES.items():
-        some = sorted((e for e in entries.values() if e["category"] == key), key=lambda e: e["name"].lower())
-        if some:
-            lines += [f"## {title}", "", "| | |", "|---|---|"]
-            lines += [row(e, common.digest(root / "plugins" / e["id"], e), reviews, problems) for e in some]
-            lines.append("")
+        if some := [e for e in others if e["category"] == key]:
+            lines += [f"## {title}", "", *table(some)]
+    if included:
+        lines += ["## Comes with usrdeck", "",
+                  "These plugins are a part of usrdeck and made by usrutils. There is nothing to install. You find "
+                  "their actions in the editor.", "", *table(included)]
     return "\n".join(lines)
 
 

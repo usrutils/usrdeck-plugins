@@ -64,6 +64,7 @@ labels = [
   { name = "icons", text = "Icon pack" },
   { name = "compiled", text = "Compiled, only a link" },
   { name = "other-app", text = "Made for another app, only a link" },
+  { name = "included", text = "A part of usrdeck, nothing to install" },
 ]
 
 [[labels]]

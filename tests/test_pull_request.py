@@ -61,6 +61,16 @@ class Sender(PullRequestCase):
         self.assertEqual(self.found(author="owner", body=""), {"terms"})
         self.assertEqual(self.found(author="owner", body="From #12"), set())
 
+    def test_only_maintainers_send_parts_of_usrdeck(self):
+        path = ["plugins/weather/entry.toml"]
+        self.included(root=self.sent)
+        self.assertEqual(self.found(path), {"owner"})
+        self.included(root=self.sent, author="owner")
+        self.assertEqual(self.found(path, author="owner"), set())
+        self.included(root=self.base)
+        self.html("weather", self.sent)
+        self.assertIn("id", self.found(path))
+
     def test_deleting(self):
         self.make(self.base)
         self.assertEqual(self.found(), set())

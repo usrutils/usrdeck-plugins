@@ -66,7 +66,47 @@ class Good(CheckCase):
                 self.assertError("link")
 
 
+class Included(CheckCase):
+    def errors_of(self, name="weather"):
+        return {f.rule for f in check.check_plugin(self.root, name) if f.level == "error"}
+
+    def test_it_is_good(self):
+        self.included(hosts=[{"name": "api.example.org", "why": "Gets it"}, {"name": "*", "why": "Covers"}])
+        self.assertEqual(self.errors_of(), set())
+
+    def test_what_is_wrong_is_found(self):
+        usrdeck = "https://github.com/usrutils/usrdeck/tree/"
+        for change, rule in [
+            ({"source": f"{usrdeck}main/crates/weather"}, "entry"), ({"source": None}, "entry"),
+            ({"source": f"https://github.com/eve/usrdeck/tree/{'a' * 40}/crates/weather"}, "entry"),
+            ({"homepage": "https://example.org/guide/weather/"}, "entry"), ({"homepage": None}, "entry"),
+            ({"version": "1.0"}, "entry"), ({"license": None}, "license"), ({"license": "CC-BY-4.0"}, "license"),
+            ({"permissions": [{"name": "system", "why": "x"}]}, "entry"), ({"linked": {"file": "x"}}, "entry"),
+            ({"files": {"weather.usrdeck/plugin.toml": "name = 'x'"}}, "folder"), ({"files": {"main.py": "1"}}, "folder"),
+        ]:
+            with self.subTest(str(change)):
+                self.included(**change)
+                self.assertIn(rule, self.errors_of())
+
+    def test_the_ids_belong_together(self):
+        self.included("sample")
+        self.assertIn("id", self.errors_of("sample"))
+        self.html("weather")
+        self.assertIn("id", self.errors_of())
+
+    def test_only_here_a_server_can_be_open(self):
+        self.html(hosts=[{"name": "*", "why": "x"}])
+        self.assertError("host")
+
+
 class Entry(CheckCase):
+    def test_a_name_is_not_only_the_name_of_another_product(self):
+        self.html(name="Spotify")
+        self.assertError("brand")
+        self.html(name="Controls for Spotify")
+        self.assertNotIn("brand", self.found("error"))
+        self.assertIn("brand", self.found("look"))
+
     def test_what_is_wrong_is_found(self):
         for change, rule in [
             ({"name": None}, "entry"), ({"kind": "exe"}, "entry"), ({"author": "@mia x"}, "entry"),

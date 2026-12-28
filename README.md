@@ -71,6 +71,7 @@ For an update, delete the old folder first. Your keys keep their settings. For a
 | <img src="assets/marks/listed.svg" alt="" width="16" height="16"> Listed | The entry is complete, and the automatic checks found nothing that stops it. Nobody promises to have read all of the code |
 | <img src="assets/marks/reviewed.svg" alt="" width="16" height="16"> Reviewed at this version | A person has also read the files of exactly this version. People miss things, so this is no guarantee either |
 | <img src="assets/marks/compiled.svg" alt="" width="16" height="16"> Compiled, not built by us | You download a finished program from its author. We link to the source, but cannot tell whether the program was made from it |
+| <img src="assets/marks/included.svg" alt="" width="16" height="16"> Comes with usrdeck | It is a part of usrdeck itself. There is nothing to install |
 | <img src="assets/marks/problem.svg" alt="" width="16" height="16"> Problem found | Something is wrong with it. Do not install it for now |
 
 ## Share yours
@@ -94,7 +95,7 @@ If something looks harmful, please [tell us privately](SECURITY.md). [REMOVED.md
 
 ## At your own risk
 
-The plugins come from their authors, who are responsible for them. usrutils does not make or support them and does not guarantee that they work or do no damage. Whether you install one is your decision. Keep a copy of files that matter to you.
+Apart from what comes with usrdeck, the plugins come from their authors, who are responsible for them. usrutils does not make or support those plugins and does not guarantee that they work or do no damage. Whether you install one is your decision. Keep a copy of files that matter to you.
 
 usrdeck and this collection are independent projects. They are not made, approved or supported by Elgato, Corsair or the makers of other devices, apps and services. Names of others are only used to say what something works with.
 

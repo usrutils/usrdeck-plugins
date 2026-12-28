@@ -23,8 +23,11 @@ KINDS = {
     "icons": ("Icon pack", "{}"),
     "compiled": ("Compiled plugin", None),
     "other-app": ("Plugin made for another app", None),
+    "included": ("Part of usrdeck", None),
 }
 LINKED = ("compiled", "other-app")
+# The plugins that are built into usrdeck. Only they can have the kind included, and nobody else gets these ids.
+BUILT_IN = ("spotify", "tidal", "openxlr", "discord", "weather", "soundboard")
 CATEGORIES = {
     "time": "Time and weather",
     "music": "Music and sound",
@@ -134,6 +137,9 @@ def digest(folder, entry):
 
     if entry.get("kind") in LINKED:
         add(json.dumps(entry.get("linked"), sort_keys=True, default=str).encode())
+        return result.hexdigest()
+    if entry.get("kind") == "included":
+        add(str(entry.get("source")).encode())
         return result.hexdigest()
     root = Path(folder) / (payload_name(entry) or "-")
     if root.is_dir() and not root.is_symlink():

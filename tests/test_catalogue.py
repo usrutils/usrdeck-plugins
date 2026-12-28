@@ -155,6 +155,23 @@ class Catalogue(Case):
         one = self.index()["plugins"][0]
         self.assertEqual((one["folder"], one["base"], one["files"], one["linked"]), (None, None, [], link))
 
+    def test_a_part_of_usrdeck(self):
+        self.included(hosts=[{"name": "*", "why": "Covers"}])
+        self.html()
+        self.save()
+        page = catalogue.plugins_page(self.root)
+        for words in ("1 entry so far", "Comes with usrdeck, nothing to install", "Uses any server: Covers",
+                      "[Guide](https://deck.usrutils.org/guide/weather/)"):
+            self.assertIn(words, page)
+        self.assertEqual(page.count("[Weather](plugins/weather)"), 1)
+        self.assertLess(page.index("[Sample]"), page.index("## Comes with usrdeck"))
+        one = self.index()["plugins"][1]
+        self.assertEqual((one["kind"], one["folder"], one["base"], one["files"], one["linked"]),
+                         ("included", None, None, [], None))
+        self.write({"problems.toml": table("problems", {"id": "weather", "digest": common.digest(
+            self.root / "plugins/weather", common.load_all(self.root)["weather"])})})
+        self.assertIn("Do not use it", catalogue.plugins_page(self.root))
+
     def test_the_command(self):
         self.html()
         self.save()

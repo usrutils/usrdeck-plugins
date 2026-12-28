@@ -87,6 +87,15 @@ class Case(unittest.TestCase):
         self.empty()
         self.write({f"plugins/sample/{k}": v for k, v in all_files.items() if v is not None})
 
+    def included(self, at="weather", root=None, files=None, **entry):
+        """A plugin that is a part of usrdeck."""
+        entry = {**ENTRY, "id": at, "kind": "included", "name": "Weather", "license": "EUPL-1.2", "version": "1-rw",
+                 "source": f"https://github.com/usrutils/usrdeck/tree/{'a' * 64}/crates/{at}",
+                 "homepage": f"https://deck.usrutils.org/guide/{at}/", **entry}
+        self.empty(at, root)
+        self.write({f"plugins/{at}/{k}": v for k, v in
+                    {"entry.toml": toml(entry), "preview.png": png(), **(files or {})}.items()}, root)
+
     def icons(self, files=None, **entry):
         entry = {**ENTRY, "kind": "icons", "license": None, **entry}
         all_files = {
