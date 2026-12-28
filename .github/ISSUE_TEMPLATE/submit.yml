@@ -8,7 +8,7 @@ body:
       value: |
         **Submissions are not open yet.** What you send now waits until they are.
 
-        Thank you for sharing! Somebody of us makes a pull request from this form, with your GitHub name as the author. If you know git, [a pull request](https://github.com/usrutils/usrdeck-plugins/blob/main/CONTRIBUTING.md) is faster.
+        Thank you for sharing! Somebody of us makes a pull request from this form, with your GitHub name as the author. The automatic checks start then, and we write here if something has to be fixed. If you know git, [a pull request](https://github.com/usrutils/usrdeck-plugins/blob/main/CONTRIBUTING.md) is faster.
 
         Everything here is public. Please leave out private things such as mail addresses.
   - type: input
