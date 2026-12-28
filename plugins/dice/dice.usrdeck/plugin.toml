@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 usrutils
+# SPDX-License-Identifier: MIT
+
+name = "Dice"
+version = "1.0"
+description = "Rolls a die, also for HTML widgets that ask for it."
+author = "usrutils"
+homepage = "https://github.com/usrutils/usrdeck-plugins"
+command = ["python3", "main.py"]
+
+[[actions]]
+id = "roll"
+name = "Roll"
+note = "Rolls a die with every press"
+icon = "ph-bold:dice-five"
+places = ["key", "strip"]
+
+[[actions.fields]]
+key = "sides"
+label = "Sides"
+type = "number"
+min = 2
+max = 100
+step = 1
+default = 6
+
+[[api]]
+name = "roll"
+note = "Rolls a die with this number of sides, and tells the number"
+
+[[api]]
+name = "rolled"
+note = "Event: somebody rolled this number"

@@ -1,0 +1,17 @@
+id = "dice"
+name = "Dice"
+kind = "native"
+author = "usrutils"
+version = "1.0"
+description = "Rolls a die on a key or the strip, with 2 to 100 sides. Widgets can ask it for a number too."
+license = "MIT"
+category = "fun"
+tags = ["dice", "random", "board-games"]
+platforms = ["linux", "windows"]
+tested = ["linux"]
+usrdeck = "1-rw"
+needs = ["python3"]
+preview = "preview.png"
+
+listing = "MIT"
+terms = "2026-12-28"

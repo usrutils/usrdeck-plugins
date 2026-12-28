@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 usrutils
+# SPDX-License-Identifier: MIT
+
+name = "Moon"
+version = "1.0"
+description = "The moon as it looks tonight, with the name of its phase."
+author = "usrutils"
+homepage = "https://github.com/usrutils/usrdeck-plugins"
+icon = "ph-bold:moon"
+places = ["key", "strip"]
+width = 300
+ignores_press = true
+frames_per_second = 1
+
+[[fields]]
+key = "south"
+label = "South of the equator"
+note = "The moon is upside down there"
+type = "switch"
+default = false
+
+[[fields]]
+key = "color"
+label = "Color"
+type = "color"
+default = "#f1e9d2"

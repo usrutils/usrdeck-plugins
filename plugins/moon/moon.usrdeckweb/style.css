@@ -1,0 +1,51 @@
+/*
+SPDX-FileCopyrightText: 2026 usrutils
+SPDX-License-Identifier: MIT
+*/
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  align-items: center;
+  background: #0c1016;
+  color: #fff;
+  display: flex;
+  font: 22px sans-serif;
+  gap: 14px;
+  justify-content: center;
+}
+
+svg {
+  height: 88vh;
+}
+
+circle {
+  fill: #242a33;
+}
+
+path {
+  fill: var(--color);
+}
+
+strong,
+span {
+  display: block;
+  white-space: nowrap;
+}
+
+span {
+  font-size: 17px;
+  opacity: 0.7;
+}
+
+/* A key is a square and has only room for the moon. */
+@media (max-aspect-ratio: 3/2) {
+  div {
+    display: none;
+  }
+}

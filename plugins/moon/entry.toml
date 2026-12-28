@@ -1,0 +1,16 @@
+id = "moon"
+name = "Moon"
+kind = "html"
+author = "usrutils"
+version = "1.0"
+description = "The moon as it looks tonight, with the name of its phase."
+license = "MIT"
+category = "time"
+tags = ["moon", "sky", "night"]
+platforms = ["linux", "windows"]
+tested = ["linux"]
+usrdeck = "1-rw"
+preview = "preview.png"
+
+listing = "MIT"
+terms = "2026-12-28"
