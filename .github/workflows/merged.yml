@@ -1,0 +1,29 @@
+# Marks a pull request as approved when somebody has merged it.
+#
+# It starts from the new commit on main and not from the pull request, so it never gets files or
+# texts of a pull request. It has the same rights as the job that sets the other labels.
+
+name: After a merge
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  label:
+    name: Label
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -I tools/after_check.py merged
+        env:
+          GH_TOKEN: ${{ github.token }}

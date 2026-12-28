@@ -49,6 +49,12 @@ Never start a submitted plugin on your own computer before you have read it. For
 3. Make a branch with `plugins/ID/`, with the GitHub name of the author in `author`.
 4. Write the address of the issue into the commit message and the pull request, because the author agreed to the terms there. The check wants this link.
 
+## After the merge
+
+- [ ] The catalogue shows the entry. The workflow **Catalogue** writes `PLUGINS.md` and `index.json`, which usrdeck reads, in about a minute.
+- [ ] The pull request has the label `state: approved`. The workflow **After a merge** sets it.
+- [ ] If it came from an issue: change `state: needs review` to `state: approved` there by hand, say thank you with a link to the entry, and close it.
+
 ## For the mark reviewed
 
 Read every file, all lines. Then get the checksum:
@@ -79,7 +85,7 @@ Sometimes a rule is wrong about a file. Do not weaken the rule for everybody. Ad
 4. Ask yourself whether a check could have found it, and add a rule with a test.
 5. If people could have lost data, write it where they will see it, such as the release notes of usrdeck.
 
-If you are not sure yet, add the entry to [problems.toml](problems.toml), which puts a warning into the catalogue.
+If you are not sure yet, add the entry to [problems.toml](problems.toml), which puts a warning into the catalogue. `digest` is what `python3 tools/catalogue.py --digest ID` prints, `since` is the date, and `text` is one short sentence that people see in usrdeck.
 
 ## Questions about rights
 

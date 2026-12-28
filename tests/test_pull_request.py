@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent / "tools")]
 
@@ -109,7 +110,8 @@ class Files(PullRequestCase):
         self.assertEqual(self.found(["tools/check.py"], body="", commits=[], level="look"), {"outside"})
 
     def test_the_catalogue_is_not_written_by_hand(self):
-        self.assertEqual(self.found(["PLUGINS.md"]), {"generated"})
+        for name in ("PLUGINS.md", "index.json"):
+            self.assertEqual(self.found([name]), {"generated"})
 
     def test_two_plugins(self):
         self.make(self.sent)
@@ -192,6 +194,23 @@ class After(unittest.TestCase):
         some = self.labels(current=["priority: 2 security", "question", "kind: html"], listed=["sample"])
         self.assertTrue({"priority: 2 security", "question", "type: update"} <= some)
         self.assertFalse({"priority: 4 update", "kind: html"} & some)
+
+    def test_the_comment_remembers_the_commit(self):
+        for commit in ("a" * 40, "b" * 64):
+            text = after_check.comment_for(commit, {}, 5, [], False)
+            self.assertEqual(after_check.commit_in(text), commit)
+            self.assertEqual(after_check.commit_in(text.replace("\n", "\r\n")), commit)
+
+    def test_a_merge_approves_the_pull_request(self):
+        pull = {"number": 7, "merged_at": "now", "base": {"ref": "main"},
+                "labels": [{"name": "kind: html"}, {"name": "state: needs review"}]}
+        answers, sent = [[], [pull]], []
+
+        def api(path, method="GET", data=None):
+            return answers.pop(0) if method == "GET" else sent.append((path, data["labels"]))
+        with mock.patch.object(after_check, "api", api):
+            after_check.after_merge({"after": "a" * 64}, wait=lambda _: None)
+        self.assertEqual(sent, [(f"{after_check.PLACE}/issues/7/labels", ["kind: html", "state: approved"])])
 
     def test_only_the_repository(self):
         self.assertEqual(self.labels(ids=(), others=["tools/check.py"]),

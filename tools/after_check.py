@@ -9,6 +9,7 @@ asks GitHub for the names of the files and for entry.toml, and takes both only a
 
 python3 tools/after_check.py pull-request
 python3 tools/after_check.py collection FOLDER
+python3 tools/after_check.py merged
 """
 
 import datetime
@@ -16,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -112,6 +114,11 @@ def comment_for(commit, jobs, run, notes, touches_checks):
     return "\n".join(lines)
 
 
+def commit_in(comment):
+    match = re.search(rf"^<!-- commit: ({common.COMMIT.pattern}) -->$", comment.replace("\r", ""), re.M)
+    return match[1] if match else None
+
+
 def read_entry(name, commit):
     """None when the folder is deleted, {} when it cannot be read."""
     try:
@@ -151,10 +158,10 @@ def after_pull_request(run):
 
     comments = [c for c in api(f"{PLACE}/issues/{number}/comments?per_page=100", pages=True)
                 if c["user"]["login"] == BOT and c["body"].startswith(MARK)]
-    before = re.search(r"<!-- commit: ([0-9a-f]{40}) -->", comments[0]["body"]) if comments else None
+    before = commit_in(comments[0]["body"]) if comments else None
     current = {label["name"] for label in pulls[0]["labels"]}
     is_good = run["conclusion"] == "success"
-    wanted = labels_for(ids, others, entries, listed, is_good, current, bool(before) and before[1] == commit)
+    wanted = labels_for(ids, others, entries, listed, is_good, current, before == commit)
     if wanted != current:
         api(f"{PLACE}/issues/{number}/labels", "PUT", {"labels": sorted(wanted)})
     jobs = {j["name"]: j["conclusion"] for j in
@@ -166,6 +173,26 @@ def after_pull_request(run):
     else:
         api(f"{PLACE}/issues/{number}/comments", "POST", {"body": body})
     return print(f"Labels and comment are on pull request {number}")
+
+
+def after_merge(event, wait=time.sleep):
+    """A merge is the yes of a person, so the pull request gets the label for that."""
+    commit = event["after"]
+    if not common.COMMIT.fullmatch(commit):
+        return print("There is no commit")
+    for seconds in (0, 5, 15):
+        # GitHub needs a moment to know which pull request a new commit belongs to.
+        wait(seconds)
+        pulls = [p for p in api(f"{PLACE}/commits/{commit}/pulls") if p["merged_at"] and p["base"]["ref"] == "main"]
+        if pulls:
+            break
+    for pull in pulls:
+        current = {label["name"] for label in pull["labels"]}
+        wanted = {name for name in current if not name.startswith("state: ")} | {"state: approved"}
+        if wanted != current:
+            api(f"{PLACE}/issues/{int(pull['number'])}/labels", "PUT", {"labels": sorted(wanted)})
+        print(f"Pull request {int(pull['number'])} is approved")
+    return None if pulls else print("No pull request belongs to this")
 
 
 def read_problems(folder, listed):
@@ -189,7 +216,8 @@ def add_warnings(names, listed, root):
             new.append(name)
             with open(path, "a", encoding="utf-8") as file:
                 file.write(f'\n[[problems]]\nid = "{name}"\ndigest = "{digest}"\n'
-                           f'since = "{datetime.date.today().isoformat()}"\n')
+                           f'since = "{datetime.date.today().isoformat()}"\n'
+                           'text = "The weekly scan has found something. It can be a false alarm."\n')
     return new
 
 
@@ -215,17 +243,20 @@ def after_collection(run, path):
         api(f"{PLACE}/issues", "POST", {"title": "The weekly scan needs a look", "body": body,
                                         "labels": ["priority: 1 harmful", "type: problem"]})
     if add_warnings(names, listed, common.HERE):
-        (common.HERE / "PLUGINS.md").write_text(catalogue.plugins_page(common.HERE), encoding="utf-8")
-        github.commit("docs: warn about entries that the weekly scan found", ["PLUGINS.md", "problems.toml"])
+        for name, text in catalogue.pages(common.HERE).items():
+            (common.HERE / name).write_text(text, encoding="utf-8")
+        github.commit("docs: warn about entries that the weekly scan found", ["PLUGINS.md", "index.json", "problems.toml"])
     return print("The issue is up to date")
 
 
 def main():
-    run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["workflow_run"]
-    if sys.argv[1:] == ["pull-request"]:
-        after_pull_request(run)
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    if sys.argv[1:] == ["merged"]:
+        after_merge(event)
+    elif sys.argv[1:] == ["pull-request"]:
+        after_pull_request(event["workflow_run"])
     elif len(sys.argv) == 3 and sys.argv[1] == "collection":
-        after_collection(run, Path(sys.argv[2]))
+        after_collection(event["workflow_run"], Path(sys.argv[2]))
     else:
         sys.exit(__doc__)
 
