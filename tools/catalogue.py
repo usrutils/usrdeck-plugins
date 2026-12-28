@@ -2,14 +2,20 @@
 # SPDX-FileCopyrightText: 2026 usrutils
 # SPDX-License-Identifier: MIT
 
-"""Writes PLUGINS.md and REMOVED.md from the entries.
+"""Writes PLUGINS.md, REMOVED.md and index.json from the entries.
 
 python3 tools/catalogue.py               writes them
 python3 tools/catalogue.py --check       fails when they are not up to date
 python3 tools/catalogue.py --digest ID   prints what reviews.toml needs for a review
+
+index.json is for usrdeck, see docs/index.md. It names a commit, so commit your plugin first.
 """
 
 import argparse
+import datetime
+import hashlib
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,6 +33,7 @@ A script writes this file after each merge. Do not edit it: tools/catalogue.py
 -->
 
 """
+FORMAT = 1
 WHY_REMOVED = {"harmful": "It was harmful", "rights": "Somebody else has rights to it", "broken": "It did not work",
                "author": "The author asked for it"}
 
@@ -35,14 +42,21 @@ def mark(name, text):
     return f'<img src="assets/marks/{name}.svg" alt="" width="14" height="14"> {text}'
 
 
+def look_up(entry, digest, reviews, problems):
+    """The problem and the review of an entry, or None. Both count only for exactly the files that
+    somebody looked at."""
+    problem = next((p for p in problems if (p.get("id"), p.get("digest")) == (entry["id"], digest)), None)
+    review = next((r for r in reviews if (r.get("id"), r.get("version"), r.get("digest")) ==
+                   (entry["id"], entry["version"], digest)), None)
+    return problem, review
+
+
 def state(entry, digest, reviews, problems):
-    """Problems and reviews count only for exactly the files that somebody looked at."""
-    name = entry["id"]
-    if any(p.get("id") == name and p.get("digest") == digest for p in problems):
+    problem, review = look_up(entry, digest, reviews, problems)
+    if problem:
         return mark("problem", "**Problem found. Do not install it for now**")
-    for one in reviews:
-        if (one.get("id"), one.get("version"), one.get("digest")) == (name, entry["version"], digest):
-            return mark("reviewed", f"Reviewed at version {md(entry['version'])}")
+    if review:
+        return mark("reviewed", f"Reviewed at version {md(entry['version'])}")
     return mark("listed", "Listed")
 
 
@@ -106,7 +120,8 @@ def row(entry, digest, reviews, problems):
     return f"| {picture} | {'<br>'.join(lines)} |"
 
 
-def plugins_page(root):
+def read_all(root):
+    """Entries that are not hidden, reviews and problems."""
     entries = common.load_all(root)
     reviews = common.read_toml(root / "reviews.toml", common.MIB)[0].get("reviews", [])
     problems = common.read_toml(root / "problems.toml", common.MIB)[0].get("problems", [])
@@ -114,6 +129,11 @@ def plugins_page(root):
     for one in problems:
         if one.get("hide") is True:
             entries.pop(one.get("id"), None)
+    return entries, reviews, problems
+
+
+def plugins_page(root):
+    entries, reviews, problems = read_all(root)
     count = len(entries)
     lines = [HEAD + "# Plugins", "",
              "What the marks mean, how to install something, and what to look out for is in the "
@@ -149,6 +169,87 @@ def removed_page(root):
     return "\n".join(lines)
 
 
+def git(root, *arguments):
+    return subprocess.run(["git", *arguments], cwd=root, capture_output=True, check=True).stdout
+
+
+def commit_of_plugins(root):
+    """The last commit on main that changed plugins/, and its time. The index comes in a later commit,
+    so it cannot name its own, and this one stays the same as long as no plugin changes."""
+    commit = git(root, "log", "-1", "--first-parent", "--format=%H", "--", "plugins").decode().strip()
+    commit = commit or git(root, "rev-parse", "HEAD").decode().strip()
+    is_whole = git(root, "rev-parse", "--is-shallow-repository").strip() == b"false"
+    if not is_whole or git(root, "ls-tree", "HEAD", "plugins") != git(root, "ls-tree", commit, "plugins"):
+        raise SystemExit("The history is not complete. git fetch --unshallow gets all of it")
+    seconds = int(git(root, "log", "-1", "--format=%ct", commit))
+    return commit, datetime.datetime.fromtimestamp(seconds, datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def files_at(root, commit):
+    """Every file in plugins/ as people get it from this commit, by path."""
+    result = {}
+    for line in git(root, "ls-tree", "-r", "-z", commit, "--", "plugins").decode().split("\0"):
+        if line:
+            about, path = line.split("\t", 1)
+            mode, _, blob = about.split()
+            data = git(root, "cat-file", "blob", blob)
+            result[path] = {"path": path, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            if mode == "100755":
+                result[path]["executable"] = True
+    return result
+
+
+def index_page(root, commit, date, files):
+    """What usrdeck reads. docs/index.md describes it, so change both, and FORMAT when an old usrdeck
+    would get it wrong."""
+    entries, reviews, problems = read_all(root)
+    plugins = []
+    for name, entry in sorted(entries.items()):
+        folder = common.payload_name(entry)
+        base = f"plugins/{name}/{folder}/" if folder else None
+        preview = files.get(f"plugins/{name}/{entry['preview']}")
+        inside = [file for path, file in sorted(files.items()) if base and path.startswith(base)]
+        if preview is None or bool(folder) != bool(inside):
+            raise SystemExit(f"plugins/{name} is not in the commit {commit[:10]}. Commit it first")
+        problem, review = look_up(entry, common.digest(root / "plugins" / name, entry), reviews, problems)
+        one = {key: entry[key] for key in ("id", "name", "kind", "author", "version", "description", "category",
+                                           "usrdeck")}
+        one |= {key: entry.get(key) for key in ("license", "homepage", "source", "account")}
+        one |= {key: entry.get(key, []) for key in ("tags", "platforms", "tested", "needs", "permissions", "hosts",
+                                                    "parts")}
+        one["artwork"] = [{key: art.get(key) for key in ("license", "files", "author", "source", "license_url",
+                                                         "changed", "changes")}
+                          | {"noncommercial": licenses.is_noncommercial(art["license"]),
+                             "no_changes": licenses.forbids_changes(art["license"]),
+                             "share_alike": licenses.is_share_alike(art["license"])}
+                          for art in entry.get("artwork", [])]
+        one["page"] = f"https://github.com/{common.REPOSITORY}/tree/main/plugins/{name}"
+        one["reviewed"] = {"version": entry["version"], "date": str(review.get("date", ""))} if review else None
+        one["problem"] = {key: str(problem.get(key, "")) for key in ("since", "text")} if problem else None
+        one |= {"preview": preview, "folder": folder, "base": base, "files": inside, "linked": entry.get("linked")}
+        plugins.append(one)
+    removed = common.read_toml(root / "removed.toml", common.MIB)[0].get("removed", [])
+    return json.dumps({
+        "format": FORMAT,
+        "note": "Written by tools/catalogue.py after each merge. Do not edit it. docs/index.md describes it",
+        "name": "usrdeck-plugins",
+        "homepage": f"https://github.com/{common.REPOSITORY}",
+        "commit": commit,
+        "date": date,
+        "files": f"https://raw.githubusercontent.com/{common.REPOSITORY}/{commit}/",
+        "categories": [{"id": key, "name": title} for key, title in common.CATEGORIES.items()],
+        "plugins": plugins,
+        "removed": [{key: str(one.get(key, "")) for key in ("id", "name", "versions", "date", "why", "what", "todo")}
+                    for one in removed],
+    }, indent=1, ensure_ascii=False) + "\n"
+
+
+def pages(root):
+    commit, date = commit_of_plugins(root)
+    return {"PLUGINS.md": plugins_page(root), "REMOVED.md": removed_page(root),
+            "index.json": index_page(root, commit, date, files_at(root, commit))}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default=common.HERE, type=Path)
@@ -160,8 +261,8 @@ def main():
         print(common.digest(options.root / "plugins" / options.digest, entry))
         return 0
     is_same = True
-    for name, page in (("PLUGINS.md", plugins_page), ("REMOVED.md", removed_page)):
-        path, text = options.root / name, page(options.root)
+    for name, text in pages(options.root).items():
+        path = options.root / name
         if path.exists() and path.read_text(encoding="utf-8") == text:
             continue
         is_same = False

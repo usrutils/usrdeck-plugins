@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 usrutils
 # SPDX-License-Identifier: MIT
 
+import hashlib
+import json
+import os
 import subprocess
 import sys
 import unittest
@@ -67,14 +70,102 @@ class Catalogue(Case):
         page = catalogue.removed_page(self.root)
         self.assertIn("It was harmful. It sent files away.", page)
 
+    def git(self, *arguments):
+        names = {f"GIT_{who}_{key}": value for who in ("AUTHOR", "COMMITTER")
+                 for key, value in (("NAME", "Mia"), ("EMAIL", "mia@" + "example.org"), ("DATE", "@1800000000 +0200"))}
+        done = subprocess.run(["git", *arguments], cwd=self.root, check=True, capture_output=True, text=True,
+                              env={**os.environ, **names, "GIT_CONFIG_GLOBAL": "/dev/null"})
+        return done.stdout.strip()
+
+    def save(self):
+        if not (self.root / ".git").exists():
+            self.git("init", "-q", "-b", "main")
+        self.git("add", "."), self.git("commit", "-qm", "x")
+        return self.git("rev-parse", "HEAD")
+
+    def index(self):
+        return json.loads(catalogue.pages(self.root)["index.json"])
+
+    def test_the_index(self):
+        self.html(wants=["system"], permissions=[{"name": "system", "why": "Shows the load"}],
+                  files={"README.md": "Not for the folder\n"})
+        (self.root / "plugins/sample/sample.usrdeckweb/main.js").chmod(0o755)
+        commit = self.save()
+        index = self.index()
+        self.assertEqual((index["format"], index["commit"], index["date"]), (1, commit, "2027-01-15T08:00:00Z"))
+        self.assertTrue(index["files"].endswith(f"/{commit}/"))
+        one = index["plugins"][0]
+        self.assertEqual(one["permissions"], [{"name": "system", "why": "Shows the load"}])
+        self.assertEqual((one["reviewed"], one["problem"], one["linked"]), (None, None, None))
+        self.assertEqual({f["path"].removeprefix(one["base"]) for f in one["files"]},
+                         {"LICENSE", "index.html", "main.js", "widget.toml"})
+        for file in [*one["files"], one["preview"]]:
+            data = (self.root / file["path"]).read_bytes()
+            self.assertEqual((file["size"], file["sha256"]), (len(data), hashlib.sha256(data).hexdigest()))
+            self.assertEqual(file.get("executable", False), file["path"].endswith("main.js"))
+
+    def test_the_index_names_the_commit_with_the_files(self):
+        self.html()
+        commit = self.save()
+        self.write({"PLUGINS.md": "x", "index.json": "x"})
+        self.save()
+        self.assertEqual(self.index()["commit"], commit)
+        # Two branches with one plugin each: only the merge has both.
+        self.git("checkout", "-qb", "other")
+        self.html(at="second")
+        self.save()
+        self.git("checkout", "-q", "main")
+        self.html(at="third")
+        self.save()
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "other")
+        index = self.index()
+        self.assertEqual(index["commit"], self.git("rev-parse", "HEAD"))
+        self.assertEqual([one["id"] for one in index["plugins"]], ["sample", "second", "third"])
+
+    def test_the_index_needs_the_files_in_git(self):
+        self.write({"README.md": "x"})
+        self.save()
+        self.assertEqual(self.index()["plugins"], [])
+        self.html()
+        with self.assertRaises(SystemExit):
+            self.index()
+
+    def test_the_index_knows_problems_reviews_and_removed(self):
+        self.html()
+        self.save()
+        one = {"id": "sample", "version": "1.0", "digest": self.digest(), "date": "2026-12-28"}
+        gone = {"id": "bad", "name": "Bad", "date": "2026-12-28", "versions": "1.0", "why": "harmful", "what": "a",
+                "todo": "b"}
+        self.write({"reviews.toml": table("reviews", one), "removed.toml": table("removed", gone), "problems.toml":
+                    table("problems", {"id": "sample", "digest": self.digest(), "since": "2026-12-28", "text": "Odd"})})
+        index = self.index()
+        self.assertEqual(index["plugins"][0]["reviewed"], {"version": "1.0", "date": "2026-12-28"})
+        self.assertEqual(index["plugins"][0]["problem"], {"since": "2026-12-28", "text": "Odd"})
+        self.assertEqual(index["removed"], [gone])
+        self.write({"problems.toml": table("problems", {"id": "sample", "hide": True})})
+        self.assertEqual(self.index()["plugins"], [])
+
+    def test_a_link_has_no_files(self):
+        source = "https://github.com/mia/sample"
+        link = {"source": source, "commit": "a" * 40, "sha256": "b" * 64,
+                "file": f"{source}/releases/download/v1.0/sample.zip"}
+        gone = {"sample.usrdeckweb/" + n: None for n in ("widget.toml", "index.html", "main.js", "LICENSE")}
+        self.html(kind="compiled", files=gone, linked=link)
+        self.save()
+        one = self.index()["plugins"][0]
+        self.assertEqual((one["folder"], one["base"], one["files"], one["linked"]), (None, None, [], link))
+
     def test_the_command(self):
         self.html()
+        self.save()
         run = [sys.executable, str(HERE / "tools/catalogue.py"), "--root", str(self.root)]
         self.assertEqual(subprocess.run([*run, "--check"], capture_output=True).returncode, 1)
         self.assertEqual(subprocess.run(run, capture_output=True).returncode, 0)
         self.assertEqual(subprocess.run([*run, "--check"], capture_output=True).returncode, 0)
-        self.write({"PLUGINS.md": "by hand"})
-        self.assertEqual(subprocess.run([*run, "--check"], capture_output=True).returncode, 1)
+        for name in ("PLUGINS.md", "index.json"):
+            self.write({name: "by hand"})
+            self.assertEqual(subprocess.run([*run, "--check"], capture_output=True).returncode, 1)
+            subprocess.run(run, capture_output=True, check=True)
 
 
 if __name__ == "__main__":

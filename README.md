@@ -105,7 +105,7 @@ If something in here belongs to you and is used without permission, [this is how
 | | License |
 |---|---|
 | Scripts, workflows, texts and graphics of this repository | [MIT](LICENSE) |
-| The listings: `entry.toml`, and `PLUGINS.md`, which is made from them | MIT, as their authors agreed in the [terms](TERMS.md) |
+| The listings: `entry.toml`, and `PLUGINS.md` and [index.json](docs/index.md), which are made from them | MIT, as their authors agreed in the [terms](TERMS.md) |
 | Everything else in `plugins/ID/` | The license of its author, named in `entry.toml` |
 | The name usrdeck and the logo | [All rights reserved](assets/logo/LICENSE.txt) |
 

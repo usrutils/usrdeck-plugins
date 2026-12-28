@@ -33,7 +33,7 @@ You can send native plugins, HTML widgets, code for Custom and icon packs. There
 
 The `-s` adds a line `Signed-off-by`. With it you confirm the [Developer Certificate of Origin](https://developercertificate.org/), which says that you may share what you send. The line has a name and a mail address in it that everybody can read. The name can be your GitHub name, and the address can be the one that GitHub offers in its [mail settings](https://github.com/settings/emails) to hide your own.
 
-Do not change `PLUGINS.md`. A script does that after the merge.
+Do not change `PLUGINS.md` and `index.json`. A script does that after the merge.
 
 ## What happens then
 

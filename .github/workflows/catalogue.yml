@@ -1,4 +1,4 @@
-# Writes PLUGINS.md and REMOVED.md after a merge.
+# Writes PLUGINS.md, REMOVED.md and index.json after a merge.
 #
 # If the rules of the main branch do not let this workflow save, the owner can add the secret
 # CATALOGUE_TOKEN: a fine-grained token for this repository only, with "Contents: Read and write".
@@ -8,7 +8,7 @@ name: Catalogue
 on:
   push:
     branches: [main]
-    paths: ["plugins/**", "tools/**", "reviews.toml", "removed.toml", "problems.toml", "PLUGINS.md", "REMOVED.md"]
+    paths: ["plugins/**", "tools/**", "reviews.toml", "removed.toml", "problems.toml", "PLUGINS.md", "REMOVED.md", "index.json"]
   workflow_dispatch:
 
 permissions: {}
@@ -29,6 +29,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          # index.json names the commit that has the files.
+          fetch-depth: 0
           persist-credentials: false
       - run: python3 -I tools/publish.py
         env:

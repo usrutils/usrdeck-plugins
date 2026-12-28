@@ -1,0 +1,257 @@
+{
+ "format": 1,
+ "note": "Written by tools/catalogue.py after each merge. Do not edit it. docs/index.md describes it",
+ "name": "usrdeck-plugins",
+ "homepage": "https://github.com/usrutils/usrdeck-plugins",
+ "commit": "b1723bfca222f060a8716ea97f8c719d96f279afd920497000ed50229ea415e5",
+ "date": "2026-12-28T21:26:37Z",
+ "files": "https://raw.githubusercontent.com/usrutils/usrdeck-plugins/b1723bfca222f060a8716ea97f8c719d96f279afd920497000ed50229ea415e5/",
+ "categories": [
+  {
+   "id": "time",
+   "name": "Time and weather"
+  },
+  {
+   "id": "music",
+   "name": "Music and sound"
+  },
+  {
+   "id": "system",
+   "name": "System and hardware"
+  },
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "chat",
+   "name": "Chat and calls"
+  },
+  {
+   "id": "streaming",
+   "name": "Streaming and video"
+  },
+  {
+   "id": "games",
+   "name": "Games"
+  },
+  {
+   "id": "work",
+   "name": "Work and development"
+  },
+  {
+   "id": "icons",
+   "name": "Icons and looks"
+  },
+  {
+   "id": "fun",
+   "name": "Fun"
+  },
+  {
+   "id": "other",
+   "name": "Everything else"
+  }
+ ],
+ "plugins": [
+  {
+   "id": "dice",
+   "name": "Dice",
+   "kind": "native",
+   "author": "usrutils",
+   "version": "1.0",
+   "description": "Rolls a die on a key or the strip, with 2 to 100 sides. Widgets can ask it for a number too.",
+   "category": "fun",
+   "usrdeck": "1-rw",
+   "license": "MIT",
+   "homepage": null,
+   "source": null,
+   "account": null,
+   "tags": [
+    "dice",
+    "random",
+    "board-games"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [
+    "linux"
+   ],
+   "needs": [
+    "python3"
+   ],
+   "permissions": [],
+   "hosts": [],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/dice",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/dice/preview.png",
+    "size": 1330,
+    "sha256": "9456815114fbdeea7de5653eb5357203180ce7671a7e821e47a2b7fc29ae4766"
+   },
+   "folder": "dice.usrdeck",
+   "base": "plugins/dice/dice.usrdeck/",
+   "files": [
+    {
+     "path": "plugins/dice/dice.usrdeck/LICENSE",
+     "size": 1065,
+     "sha256": "58c35ad9b80083a5822301b4c1bbe0f6253d93128ffe244644bcc97304f6c55e"
+    },
+    {
+     "path": "plugins/dice/dice.usrdeck/main.py",
+     "size": 1918,
+     "sha256": "af5297b6dd5d477be61655834c530773ef73f205737e53416d74ab4b168b24a2"
+    },
+    {
+     "path": "plugins/dice/dice.usrdeck/plugin.toml",
+     "size": 676,
+     "sha256": "f451096b1a5422cc2a7197e2f059aacb02f6139a851cfec880e0117d3b19de54"
+    }
+   ],
+   "linked": null
+  },
+  {
+   "id": "moon",
+   "name": "Moon",
+   "kind": "html",
+   "author": "usrutils",
+   "version": "1.0",
+   "description": "The moon as it looks tonight, with the name of its phase.",
+   "category": "time",
+   "usrdeck": "1-rw",
+   "license": "MIT",
+   "homepage": null,
+   "source": null,
+   "account": null,
+   "tags": [
+    "moon",
+    "sky",
+    "night"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [
+    "linux"
+   ],
+   "needs": [],
+   "permissions": [],
+   "hosts": [],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/moon",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/moon/preview.png",
+    "size": 9258,
+    "sha256": "07ef28b536dfda85de1705f76327c948521c2a7d0809d27ae5f008b9eec46c81"
+   },
+   "folder": "moon.usrdeckweb",
+   "base": "plugins/moon/moon.usrdeckweb/",
+   "files": [
+    {
+     "path": "plugins/moon/moon.usrdeckweb/LICENSE",
+     "size": 1065,
+     "sha256": "58c35ad9b80083a5822301b4c1bbe0f6253d93128ffe244644bcc97304f6c55e"
+    },
+    {
+     "path": "plugins/moon/moon.usrdeckweb/index.html",
+     "size": 487,
+     "sha256": "9bc1310a865d1a25dbc364536f78db403373f162660913414bc8f20ca9b502ea"
+    },
+    {
+     "path": "plugins/moon/moon.usrdeckweb/main.js",
+     "size": 1707,
+     "sha256": "053d3100e15bcfbd69c4b0f2af62902a65fa00afdde5c235db6b561acd485460"
+    },
+    {
+     "path": "plugins/moon/moon.usrdeckweb/style.css",
+     "size": 604,
+     "sha256": "4f4315f8f3dfcc3c7d3226fe3862d3b5db8db68fd5b34110134fd7dd24dc2d1a"
+    },
+    {
+     "path": "plugins/moon/moon.usrdeckweb/widget.toml",
+     "size": 561,
+     "sha256": "a65dc2e399637e2d00c03484ab111bd7d7492d15b27f2719af48121081abbb45"
+    }
+   ],
+   "linked": null
+  },
+  {
+   "id": "year",
+   "name": "Year",
+   "kind": "html",
+   "author": "TRC-Loop",
+   "version": "1.0",
+   "description": "Shows how much of the day, the month or the year is over.",
+   "category": "time",
+   "usrdeck": "1-rw",
+   "license": "MIT",
+   "homepage": null,
+   "source": null,
+   "account": null,
+   "tags": [
+    "year",
+    "progress",
+    "calendar"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [
+    "linux"
+   ],
+   "needs": [],
+   "permissions": [],
+   "hosts": [],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/year",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/year/preview.png",
+    "size": 5438,
+    "sha256": "a9cbc698784a730242728b0c3499485a5c6bfb9d7503f68877d5af578ed3e9e7"
+   },
+   "folder": "year.usrdeckweb",
+   "base": "plugins/year/year.usrdeckweb/",
+   "files": [
+    {
+     "path": "plugins/year/year.usrdeckweb/LICENSE",
+     "size": 1065,
+     "sha256": "0f9c59d08c5180a51fdcf9a5c167a4ac8b14e8800e7e7fb4908c19c64ad87c05"
+    },
+    {
+     "path": "plugins/year/year.usrdeckweb/index.html",
+     "size": 385,
+     "sha256": "50f1f050b78efacbf00af3d772cd3088b988bd4120cc762bd8cd577cab73993c"
+    },
+    {
+     "path": "plugins/year/year.usrdeckweb/main.js",
+     "size": 1138,
+     "sha256": "9cb22bff8390a4bf0dee3e512b3ac72e4c2f6e6d451567d1c48698e671d01a37"
+    },
+    {
+     "path": "plugins/year/year.usrdeckweb/style.css",
+     "size": 613,
+     "sha256": "e55f5e114620a5fb1526bd55edc834490a1fb766bb551fd59515b4a6e6b2be69"
+    },
+    {
+     "path": "plugins/year/year.usrdeckweb/widget.toml",
+     "size": 593,
+     "sha256": "e95c4414b1d775d3251c5a91082762febee8f0720c642e81876451cb0f1132b0"
+    }
+   ],
+   "linked": null
+  }
+ ],
+ "removed": []
+}

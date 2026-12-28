@@ -21,7 +21,7 @@ import common  # noqa: E402
 import results  # noqa: E402
 from common import Finding  # noqa: E402
 
-GENERATED = {"PLUGINS.md", "REMOVED.md"}
+GENERATED = {"PLUGINS.md", "REMOVED.md", "index.json"}
 TEMPLATE = Path(".github/pull_request_template.md")
 BOX = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s+(\*\*([^*:]+):\*\*.*?)\s*$", re.M)
 ISSUE = re.compile(r"https://github\.com/usrutils/usrdeck-plugins/issues/\d+|(?<![\w/])#\d+\b")

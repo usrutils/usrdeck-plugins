@@ -15,4 +15,4 @@ import github  # noqa: E402
 
 if __name__ == "__main__":
     subprocess.run([sys.executable, "-I", str(common.HERE / "tools/catalogue.py")], check=True)
-    github.commit("docs: update the catalogue", ["PLUGINS.md", "REMOVED.md"])
+    github.commit("docs: update the catalogue", ["PLUGINS.md", "REMOVED.md", "index.json"])
