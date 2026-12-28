@@ -450,8 +450,8 @@ class Check:
         if not is_source(link["source"]):
             self.error("link", f"source has to be a public repository on {', '.join(LINK_HOSTS)}, "
                                "such as https://github.com/name/project")
-        if not re.fullmatch(r"[0-9a-f]{40}", link["commit"]):
-            self.error("link", "commit has to be the full commit with 40 characters, not a branch or tag")
+        if not common.COMMIT.fullmatch(link["commit"]):
+            self.error("link", "commit has to be the full commit with 40 or 64 characters, not a branch or tag")
         if not common.SHA256.fullmatch(link["sha256"]):
             self.error("link", "sha256 has to be the checksum with 64 small characters")
         if not is_release(link["file"], link["source"]):

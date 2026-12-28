@@ -55,6 +55,8 @@ MIB = 1024 * 1024
 ID = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?")
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+# Of git: 40 characters, or 64 in newer repositories such as this one.
+COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 MAX_ENTRY = 64 * 1024
 
 

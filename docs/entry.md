@@ -127,7 +127,7 @@ Finished programs do not belong into this repository. The entry has a link inste
 ```toml
 [linked]
 source = "https://github.com/you/project"
-commit = "the full commit with 40 characters that the file was built from"
+commit = "the full commit, with 40 or 64 characters, that the file was built from"
 file = "https://github.com/you/project/releases/download/v1.0/project-linux.zip"
 sha256 = "the checksum of this file"
 ```
