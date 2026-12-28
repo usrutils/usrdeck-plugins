@@ -1,0 +1,28 @@
+name: Wish for a plugin
+description: An idea for a plugin that somebody could make.
+title: "Wish: "
+labels: ["type: request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Look through the [catalogue](https://github.com/usrutils/usrdeck-plugins/blob/main/PLUGINS.md) first, maybe it is already there. A wish is no order: it waits here until somebody likes it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do
+      description: What do you want to see on the deck, and what happens when you press it?
+    validations:
+      required: true
+  - type: input
+    id: with
+    attributes:
+      label: Works with
+      description: An app, a service or a device, if there is one. A link to its API helps.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help
+      options:
+        - label: I could try it out
+        - label: I could write a part of it

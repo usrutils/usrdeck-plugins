@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Something is harmful
+    url: https://github.com/usrutils/usrdeck-plugins/security/advisories/new
+    about: Tell us privately. Only the maintainers can read it.
+  - name: How to share a plugin
+    url: https://github.com/usrutils/usrdeck-plugins/blob/main/CONTRIBUTING.md
+    about: The rules, and the way with a pull request, which is faster than the form.
+  - name: Problem with usrdeck itself
+    url: https://github.com/usrutils/usrdeck/issues
+    about: For the editor, the daemon and the plugins that come with usrdeck.

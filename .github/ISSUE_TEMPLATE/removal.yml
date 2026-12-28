@@ -1,0 +1,49 @@
+name: Removal or rights
+description: Take your own plugin out, or tell us that something of yours is used without permission.
+title: "Removal: "
+labels: ["type: rights", "state: needs review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If it sounds plausible, we hide the entry while we look at it, and the author can answer here. [How this works](https://github.com/usrutils/usrdeck-plugins/blob/main/CONTRIBUTING.md#if-you-own-something-in-here)
+
+        This is public. If it should not be, [write to us privately](https://github.com/usrutils/usrdeck-plugins/security/advisories/new). Please leave out addresses and phone numbers.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who are you
+      options:
+        - I am the author of the plugin
+        - Something in it belongs to me
+        - I speak for the one it belongs to
+        - Somebody else
+    validations:
+      required: true
+  - type: input
+    id: entry
+    attributes:
+      label: Which entry and which file
+      placeholder: plugins/moon, the picture moon.png
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What belongs to you
+      description: What is it, and where can people see that it is yours? Authors can leave this empty.
+  - type: dropdown
+    id: want
+    attributes:
+      label: What should happen
+      options:
+        - Remove the whole entry
+        - Remove only this part
+        - Name me as the author
+        - Something else, see below
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else

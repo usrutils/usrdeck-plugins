@@ -1,0 +1,25 @@
+name: A plugin is harmful
+description: Please tell us privately. This form is only for when the private way does not work.
+title: "Please look at: "
+labels: ["type: problem", "priority: 1 harmful"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please use the [private report](https://github.com/usrutils/usrdeck-plugins/security/advisories/new) instead.** Only the maintainers can read it.
+
+        If that does not work for you, name only the plugin here. Details in public would help others to use the hole before people have removed the plugin. We then open a private place to talk.
+  - type: input
+    id: plugin
+    attributes:
+      label: Which plugin
+      placeholder: The name in the catalogue
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send it
+      options:
+        - label: I have written no details about what it does or how.
+          required: true

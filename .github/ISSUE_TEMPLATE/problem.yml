@@ -1,0 +1,39 @@
+name: A plugin does not work
+description: Report a problem in a plugin, widget or icon pack of this collection.
+title: "Problem: "
+labels: ["type: problem", "priority: 3 broken"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plugins come from their authors, and usrutils does not support them. We show this to the author, who decides what to do.
+
+        If a plugin does something **harmful** or has a security hole, please do not write it here. [Tell us privately](https://github.com/usrutils/usrdeck-plugins/security/advisories/new).
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin and version
+      placeholder: moon 1.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What did you do, what happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and version of usrdeck
+      description: "`usrdeckctl --version` or Settings > About shows the version."
+      placeholder: Fedora 43, usrdeck 1-rw
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The log of the plugin is in the folder logs of usrdeck. Look through it first, because it can have private things in it.
+      render: text
