@@ -1,0 +1,34 @@
+# Asks VirusTotal about the checksum of a linked file. A maintainer starts it by hand. Without the
+# secret VIRUSTOTAL_KEY it does nothing.
+
+name: VirusTotal
+
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Number of the pull request
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  ask:
+    name: Ask
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -I tools/virustotal.py
+        env:
+          NUMBER: ${{ inputs.number }}
+          VIRUSTOTAL_KEY: ${{ secrets.VIRUSTOTAL_KEY }}
+          GH_TOKEN: ${{ github.token }}

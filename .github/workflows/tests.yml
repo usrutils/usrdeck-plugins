@@ -1,0 +1,36 @@
+# Tests our own scripts. Pull requests from forks do not start this, because it runs code of the
+# branch. The owner reads such changes first.
+
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["tools/**", "tests/**", ".github/**"]
+  schedule:
+    - cron: "41 5 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - name: Is the list of licenses still the current one?
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 tools/licenses.py

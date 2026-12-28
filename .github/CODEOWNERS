@@ -1,0 +1,5 @@
+# The owner has to agree to every change. The last line that fits a file counts.
+*            @TRC-Loop
+/.github/    @TRC-Loop
+/tools/      @TRC-Loop
+/reviews.toml @TRC-Loop

@@ -1,0 +1,193 @@
+# Checks pull requests, and the whole collection once a week.
+#
+# What people send is hostile here. So in this file:
+# - the token can only read, and there are no secrets
+# - scripts, rules and settings come from the main branch (folder "base"), never from "sent"
+# - nothing in "sent" is started, built, installed or imported
+# - texts of a pull request are only read by Python, from a file, and never put into a shell line
+# Labels and comments come from after-check.yml, which never sees the files.
+
+name: Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rules:
+    name: Rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - &base
+        name: Our scripts, from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base
+          persist-credentials: false
+      - &sent
+        name: What was sent, only as files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sent
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - &changes
+        name: Which files change
+        if: env.IS_PULL_REQUEST == 'true'
+        run: |
+          git -C sent diff --no-renames --no-ext-diff --no-textconv --name-status -z HEAD^1 HEAD > changes
+          git -C sent log --format='%H%x00%B%x00' HEAD^1..HEAD^2 > commits
+      - name: Check the pull request
+        if: env.IS_PULL_REQUEST == 'true'
+        run: >-
+          python3 -I base/tools/pull_request.py --base base --submission sent --changes changes --commits commits
+          --event "$GITHUB_EVENT_PATH" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Check the collection
+        if: env.IS_PULL_REQUEST != 'true'
+        run: >-
+          python3 -I base/tools/check.py --root sent --brief --summary "$GITHUB_STEP_SUMMARY"
+          --problems "$GITHUB_WORKSPACE/problems-rules.json"
+      - &problems
+        name: Keep the names for the warning
+        if: ${{ !cancelled() && env.IS_PULL_REQUEST != 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problems-${{ github.job }}
+          path: problems-*.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  scans:
+    name: Scans
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *base
+      - *sent
+      - *changes
+      - name: Get the scanners
+        run: base/tools/scanners.sh clamav gitleaks osv
+      - name: Viruses
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          clamscan --recursive --infected --no-summary --follow-dir-symlinks=0 --follow-file-symlinks=0 \
+            --alert-exceeds-max=yes sent/plugins > clamav.txt || code=$?
+          base/tools/show.sh clamav clamav.txt "$code" sent
+      - name: Secrets
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          scanners/gitleaks dir sent/plugins --config base/tools/scan-settings/gitleaks.toml \
+            --gitleaks-ignore-path base/tools/scan-settings --ignore-gitleaks-allow --redact --no-banner \
+            --log-level error --exit-code 0 --report-format json --report-path gitleaks.json || code=$?
+          base/tools/show.sh gitleaks gitleaks.json "$code" sent
+      - name: Known holes in dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          scanners/osv-scanner scan source --recursive --no-ignore --config base/tools/scan-settings/osv.toml \
+            --format json --output-file osv.json sent/plugins 2> osv.log || code=$?
+          base/tools/show.sh osv osv.json "$code" sent
+      - *problems
+
+  code:
+    name: Code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *base
+      - *sent
+      - *changes
+      - name: Get Bandit
+        run: base/tools/scanners.sh bandit
+      - name: Python
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          scanners/python/bin/bandit --recursive sent/plugins --ini base/tools/scan-settings/bandit.ini \
+            --ignore-nosec --exit-zero --quiet --format json --output bandit.json || code=$?
+          base/tools/show.sh bandit bandit.json "$code" sent
+      - name: Prepare CodeQL
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          source-root: sent/plugins
+          queries: security-extended
+      - name: JavaScript
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          upload: never
+          output: codeql
+      - name: Show it
+        if: ${{ !cancelled() }}
+        run: base/tools/show.sh codeql codeql/javascript.sarif 0 sent
+      - *problems
+
+  linked:
+    name: Linked files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *base
+      - *sent
+      - *changes
+      - name: Download them as data and compare the checksums
+        run: |
+          more=(--brief --problems problems-linked.json)
+          if [ "$IS_PULL_REQUEST" = true ]; then more=(--changes changes); fi
+          python3 -I base/tools/linked.py --root sent --folder linked --summary "$GITHUB_STEP_SUMMARY" "${more[@]}"
+      - name: Get ClamAV
+        if: ${{ !cancelled() && hashFiles('linked/*.data') != '' }}
+        run: base/tools/scanners.sh clamav
+      - name: Viruses
+        if: ${{ !cancelled() && hashFiles('linked/*.data') != '' }}
+        run: |
+          code=0
+          clamscan --recursive --infected --no-summary --alert-exceeds-max=yes --max-filesize=200M \
+            --max-scansize=800M linked > clamav.txt || code=$?
+          base/tools/show.sh clamav clamav.txt "$code" linked
+      - *problems
+
+  # The one to ask for in the rules of the main branch.
+  result:
+    name: Result
+    needs: [rules, scans, code, linked]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Everything has to be good
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          test "$RESULTS" = "success success success success"
