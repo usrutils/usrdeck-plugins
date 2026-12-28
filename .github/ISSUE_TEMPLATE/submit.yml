@@ -1,0 +1,128 @@
+name: Share a plugin
+description: Send a plugin, widget or icon pack without using git.
+title: "New: "
+labels: ["type: submission", "state: needs review", "priority: 5 new"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Submissions are not open yet.** What you send now waits until they are.
+
+        Thank you for sharing! Somebody of us makes a pull request from this form, with your GitHub name as the author. If you know git, [a pull request](https://github.com/usrutils/usrdeck-plugins/blob/main/CONTRIBUTING.md) is faster.
+
+        Everything here is public. Please leave out private things such as mail addresses.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: Moon
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Native plugin (.usrdeck)
+        - HTML widget (.usrdeckweb)
+        - Code for the widget Custom
+        - Icon pack
+        - Compiled plugin, only a link
+        - Plugin made for another app, only a link
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What it does
+      description: The first sentence goes into the catalogue.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: Drop a ZIP file with the source here, or write the address of the public repository and the commit. For a compiled plugin we need the source, the commit, the address of the release file and its SHA-256.
+    validations:
+      required: true
+  - type: textarea
+    id: preview
+    attributes:
+      label: Preview
+      description: Drop a picture of it on the deck here. Please without logos and covers of others.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Time and weather
+        - Music and sound
+        - System and hardware
+        - Home
+        - Chat and calls
+        - Streaming and video
+        - Games
+        - Work and development
+        - Icons and looks
+        - Fun
+        - Everything else
+    validations:
+      required: true
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Where have you tried it?
+      options:
+        - label: Linux
+        - label: Windows
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Permissions and servers
+      description: What does it want, which servers does it talk to, and why? Write "nothing" if it needs none.
+      placeholder: "network:api.example.org gets the times of the next trains"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License of the code
+      description: It has to be approved by the OSI, such as MIT, Apache-2.0, GPL-3.0-or-later or EUPL-1.2. An icon pack without code can leave this empty.
+      placeholder: MIT
+  - type: textarea
+    id: artwork
+    attributes:
+      label: Artwork and code of others
+      description: Pictures, sounds and icons can also be under a Creative Commons license. Please name the files, the license, the author, the source, and whether it was changed. Name code of others the same way.
+  - type: input
+    id: account
+    attributes:
+      label: Accounts and other needs
+      description: Does it need an account, a paid service, a device or another program?
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Please confirm
+      description: The words are explained in the [terms](https://github.com/usrutils/usrdeck-plugins/blob/main/TERMS.md).
+      options:
+        - label: "**Rights:** I made this myself or have the right to share all of it, and there are no logos, covers, sounds or code of others in it without permission. I confirm the [Developer Certificate of Origin](https://developercertificate.org/) for it."
+          required: true
+        - label: "**Open source:** The code is free of charge, its complete source is public, and it is under a license that the OSI has approved. Artwork under other terms is named above."
+          required: true
+        - label: "**Listing:** I put the text of the listing, which is made from this form, under the MIT license. My plugin keeps its own license."
+          required: true
+        - label: "**Preview:** I put the preview picture under the MIT license too, or allow this project to show, resize and copy it as the terms say, and I may allow that."
+          required: true
+        - label: "**Nothing harmful:** It does what the description says and nothing hidden, and it keeps to [what is allowed](https://github.com/usrutils/usrdeck-plugins/blob/main/CONTRIBUTING.md#what-is-not-allowed)."
+          required: true
+        - label: "**Terms:** I have read the [terms](https://github.com/usrutils/usrdeck-plugins/blob/main/TERMS.md) and agree. I know that usrutils gives no guarantee for plugins and can hide or remove an entry."
+          required: true
