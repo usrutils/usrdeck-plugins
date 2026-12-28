@@ -1,0 +1,16 @@
+id = "year"
+name = "Year"
+kind = "html"
+author = "TRC-Loop"
+version = "1.0"
+description = "Shows how much of the day, the month or the year is over."
+license = "MIT"
+category = "time"
+tags = ["year", "progress", "calendar"]
+platforms = ["linux", "windows"]
+tested = ["linux"]
+usrdeck = "1-rw"
+preview = "preview.png"
+
+listing = "MIT"
+terms = "2026-12-28"
