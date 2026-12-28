@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 usrutils
+# SPDX-License-Identifier: MIT
+
+# Only the owner changes this file. REVIEWING.md says how.
+
+# Who may send entries for others and merge.
+maintainers = ["TRC-Loop"]
+
+# A person has read this version. `digest` is what `python3 tools/catalogue.py --digest ID` prints,
+# so the mark is gone as soon as one byte changes.
+#
+# [[reviews]]
+# id = "moon"
+# version = "1.0"
+# digest = "…"
+# by = "TRC-Loop"
+# date = "2026-12-28"
+# looked_at = "All files"
+
+# An error that is fine, for one file with one content.
+#
+# [[exceptions]]
+# id = "moon"
+# rule = "blob"
+# path = "moon.usrdeckweb/main.js"
+# sha256 = "…"
+# why = "A table of numbers"
