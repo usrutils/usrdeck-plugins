@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 usrutils
+# SPDX-License-Identifier: MIT
+
+# tools/labels.py writes these to GitHub. `was` are older names, which are renamed so that issues
+# keep them. One family has one color, and the ones that matter most are the strongest.
+
+[[labels]]
+family = "type"
+color = "0b7285"
+labels = [
+  { name = "submission", text = "A new plugin, widget or icon pack" },
+  { name = "update", text = "A new version of something in the collection" },
+  { name = "removal", text = "Takes something out of the collection" },
+  { name = "problem", text = "Something in the collection does not work", was = "bug" },
+  { name = "request", text = "A wish for a plugin", was = "enhancement" },
+  { name = "rights", text = "Somebody says that something belongs to them" },
+  { name = "repository", text = "About the texts, checks and forms of this repository", was = "documentation" },
+]
+
+[[labels]]
+family = "state"
+labels = [
+  { name = "needs review", text = "Waits for a person", color = "e3b341" },
+  { name = "changes wanted", text = "Waits for the author", color = "d4793a", was = "invalid" },
+  { name = "approved", text = "A person has looked at it and agrees", color = "3fd15f" },
+  { name = "hidden", text = "The entry is hidden while we look at it", color = "8a8a8a" },
+]
+
+[[labels]]
+family = "priority"
+labels = [
+  { name = "1 harmful", text = "Before everything else", color = "b3202c" },
+  { name = "2 security", text = "An update that closes a hole", color = "d1453b" },
+  { name = "3 broken", text = "It does not work any more", color = "e07b53" },
+  { name = "4 update", text = "A usual update", color = "e8ae8d" },
+  { name = "5 new", text = "A new plugin", color = "f3d9c9" },
+]
+
+[[labels]]
+family = "care"
+color = "9c36b5"
+labels = [
+  { name = "native", text = "A program with all rights of the user" },
+  { name = "commands", text = "Wants to run any program" },
+  { name = "profiles", text = "Wants to read and change all profiles" },
+  { name = "network", text = "Talks to servers" },
+  { name = "repository files", text = "Changes files outside of its own plugin" },
+]
+
+[[labels]]
+family = "license"
+labels = [
+  { name = "ok", text = "The code is under a license that the OSI has approved", color = "2b8a3e" },
+  { name = "problem", text = "A license is missing, not approved or does not fit", color = "c2410c" },
+]
+
+[[labels]]
+family = "kind"
+color = "007a2b"
+labels = [
+  { name = "native", text = "Native plugin" },
+  { name = "html", text = "HTML widget" },
+  { name = "custom", text = "Code for the widget Custom" },
+  { name = "icons", text = "Icon pack" },
+  { name = "compiled", text = "Compiled, only a link" },
+  { name = "other-app", text = "Made for another app, only a link" },
+]
+
+[[labels]]
+family = "category"
+color = "b7e4c7"
+labels = [
+  { name = "time", text = "Time and weather" },
+  { name = "music", text = "Music and sound" },
+  { name = "system", text = "System and hardware" },
+  { name = "home", text = "Home" },
+  { name = "chat", text = "Chat and calls" },
+  { name = "streaming", text = "Streaming and video" },
+  { name = "games", text = "Games" },
+  { name = "work", text = "Work and development" },
+  { name = "icons", text = "Icons and looks" },
+  { name = "fun", text = "Fun" },
+  { name = "other", text = "Everything else" },
+]
+
+[[labels]]
+family = "platform"
+color = "4c6680"
+labels = [
+  { name = "linux", text = "Should work on Linux" },
+  { name = "windows", text = "Should work on Windows" },
+]
