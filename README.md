@@ -29,7 +29,7 @@ SPDX-License-Identifier: MIT
 [usrdeck](https://github.com/usrutils/usrdeck) is an editor and daemon for stream controllers on Linux and Windows. Here, people share what they made for it.
 
 > [!NOTE]
-> **Submissions are not open yet.** The rules and the checks are here, and the last parts are still being tried out. Please wait with pull requests until this note is gone.
+> **Submissions are not open yet.** The checks run, but no pull request has gone through them so far, and that is tried first. Please wait until this note is gone.
 
 ## What belongs here
 
