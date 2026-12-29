@@ -28,12 +28,13 @@ function shape(phase) {
 }
 
 function draw() {
-  const { color, south } = usrdeck.settings;
+  const { south } = usrdeck.settings;
+  const color = CSS.supports("color", usrdeck.settings.color) ? usrdeck.settings.color : "#f1e9d2";
   const phase = phaseAt(Date.now());
   const lit = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
   const light = document.getElementById("light");
   light.setAttribute("d", shape(phase));
-  light.setAttribute("transform", south ? "rotate(180)" : "");
+  light.setAttribute("transform", south === true ? "rotate(180)" : "");
   document.body.style.setProperty("--color", color);
   document.getElementById("name").textContent = NAMES[Math.round(phase * 8) % 8];
   document.getElementById("part").textContent = `${lit} % lit`;

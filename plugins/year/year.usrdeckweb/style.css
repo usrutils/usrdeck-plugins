@@ -16,11 +16,12 @@ body {
   color: #fff;
   display: flex;
   flex-direction: column;
-  font: 17px sans-serif;
-  gap: 5px;
+  font: min(17vh, 14vw) sans-serif;
+  gap: 4vmin;
   justify-content: center;
-  padding: 0 12px;
+  padding: 0 10vmin;
   text-align: center;
+  white-space: nowrap;
 }
 
 span {
@@ -28,15 +29,15 @@ span {
 }
 
 strong {
-  font-size: 30px;
+  font-size: min(30vh, 25vw);
   line-height: 1;
 }
 
 div {
   background: #242a33;
-  border-radius: 5px;
-  height: 10px;
-  margin-top: 5px;
+  border-radius: 5vmin;
+  height: 9vmin;
+  margin-top: 4vmin;
   overflow: hidden;
 }
 
