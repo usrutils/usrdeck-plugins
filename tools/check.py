@@ -70,12 +70,12 @@ WINDOWS_NAMES = re.compile(r"(?i)(?:con|prn|aux|nul|com\d|lpt\d)(?:\..*)?")
 SETTINGS_OF_TOOLS = {"osv-scanner.toml", "bandit.yaml", "bandit.yml", "gitleaks.toml", "sonar-project.properties"}
 
 PLUGIN_KEYS = {"name", "version", "author", "description", "homepage", "command", "start", "actions",
-               "conditions", "wants", "api"}
+               "conditions", "wants", "api", "soundboard", "sections"}
 WIDGET_KEYS = {"name", "version", "author", "description", "homepage", "icon", "places", "width",
-               "ignores_press", "frames_per_second", "wants", "fields"}
+               "ignores_press", "frames_per_second", "wants", "fields", "section"}
 PACK_KEYS = {"name", "author", "license", "url", "styles"}
 ACTION_KEYS = {"id", "name", "note", "icon", "places", "width", "ignores_press", "turns_pressed",
-               "presses_twice", "fields"}
+               "presses_twice", "fields", "section"}
 FIELD_TYPES = {"text", "number", "switch", "choice", "color", "file", "folder", "program", "shortcut"}
 # What a page uses of the usrdeck object, and the permission for it.
 USES = [(re.compile(p), name) for p, name in [
@@ -549,6 +549,7 @@ class Check:
             self.error("manifest", f"{key} has the wrong form", path)
             return []
 
+        self.check_sections(manifest, path, kind)
         folder = path.rsplit("/", 1)[0]
         actions = tables(manifest, "actions") if kind == "native" else [manifest]
         for action in actions:
@@ -585,6 +586,26 @@ class Check:
         if command[0].rsplit("/")[-1] in ("sh", "bash", "cmd", "powershell", "pwsh") or \
                 any(c in ("-c", "-e", "--eval", "/c") for c in command[1:]):
             self.look("manifest", "starts a shell or code in the command. Look at what it does", path)
+
+    def check_sections(self, manifest, path, kind):
+        """Headings in the action list."""
+        actions = manifest.get("actions", []) if kind == "native" else []
+        names = [a["section"] for a in actions if isinstance(a, dict) and "section" in a] \
+            if isinstance(actions, list) else []
+        some = manifest.get("sections", []) if kind == "native" else \
+            [manifest["section"]] if "section" in manifest else []
+        if not some and not names:
+            return
+        self.look("manifest", "has sections, which older versions of usrdeck refuse. Is the version in usrdeck of "
+                              "entry.toml one that knows them?", path)
+        keys = {"id", "title", "icon"} if kind == "native" else {"title", "icon"}
+        if not isinstance(some, list) or len(some) > 8 or not all(
+                isinstance(s, dict) and set(s) <= keys and keys - set(s) <= {"icon"} and
+                all(isinstance(v, str) for v in s.values()) and 0 < len(s["title"]) <= 40 for s in some):
+            self.error("manifest", f"sections need {' and '.join(sorted(keys - {'icon'}))}, with 40 characters at most in "
+                                   "title, and can have icon. 8 are the most", path)
+        elif kind == "native" and {str(n) for n in names} - {s["id"] for s in some}:
+            self.error("manifest", "an action names a section that is not in sections", path)
 
     # Licenses
 
