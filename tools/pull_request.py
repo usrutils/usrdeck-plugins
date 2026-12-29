@@ -162,7 +162,8 @@ class PullRequest:
     def check_agreement(self, ids):
         authors = {str(common.read_toml(self.submission / "plugins" / i / "entry.toml")[0].get("author", ""))
                    .lower() for i in ids if (self.submission / "plugins" / i).is_dir()}
-        is_for_others = self.is_maintainer and authors - {self.author.lower()}
+        # usrutils is the account of this repository, so its maintainers agree for it themselves.
+        is_for_others = self.is_maintainer and authors - {self.author.lower(), "usrutils"}
         if is_for_others:
             texts = [self.body or "", *(message for _, message in self.commits)]
             if not any(ISSUE.search(text) for text in texts):

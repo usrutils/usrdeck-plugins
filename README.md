@@ -70,6 +70,7 @@ For an update, delete the old folder first. Your keys keep their settings. For a
 |---|---|
 | <img src="assets/marks/listed.svg" alt="" width="16" height="16"> Listed | The entry is complete, and the automatic checks found nothing that stops it. Nobody promises to have read all of the code |
 | <img src="assets/marks/reviewed.svg" alt="" width="16" height="16"> Reviewed at this version | A person has also read the files of exactly this version. People miss things, so this is no guarantee either |
+| <img src="assets/marks/approved.svg" alt="" width="16" height="16"> Approved by usrutils | The owner of usrutils approved exactly this version, and it was tried on the systems that stand there. This does not say that a person has read all files, and it is no guarantee |
 | <img src="assets/marks/compiled.svg" alt="" width="16" height="16"> Compiled, not built by us | You download a finished program from its author. We link to the source, but cannot tell whether the program was made from it |
 | <img src="assets/marks/included.svg" alt="" width="16" height="16"> Comes with usrdeck | It is a part of usrdeck itself. There is nothing to install |
 | <img src="assets/marks/problem.svg" alt="" width="16" height="16"> Problem found | Something is wrong with it. Do not install it for now |

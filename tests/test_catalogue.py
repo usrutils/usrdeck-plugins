@@ -145,6 +145,28 @@ class Catalogue(Case):
         self.write({"problems.toml": table("problems", {"id": "sample", "hide": True})})
         self.assertEqual(self.index()["plugins"], [])
 
+    def test_the_approval_of_the_owner_is_no_review(self):
+        self.html(tested=["linux"])
+        one = {"id": "sample", "version": "1.0", "digest": self.digest(), "by": "owner", "date": "2026-12-28",
+               "tested": ["linux"]}
+
+        def approve(**change):
+            self.write({"reviews.toml": 'maintainers = ["owner"]\n' + table("approvals", {**one, **change})})
+        approve()
+        self.save()
+        page, index = catalogue.plugins_page(self.root), self.index()["plugins"][0]
+        self.assertIn("Approved by usrutils at version 1.0, tested on Linux", page)
+        self.assertNotIn("Reviewed", page)
+        self.assertEqual((index["approved"], index["reviewed"]),
+                         ({"version": "1.0", "date": "2026-12-28", "tested": ["linux"]}, None))
+        for bad in ({"by": "eve"}, {"tested": []}, {"tested": ["linux", "windows"]}):
+            with self.subTest(bad), self.assertRaises(SystemExit):
+                approve(**bad)
+                catalogue.plugins_page(self.root)
+        approve()
+        self.write({"plugins/sample/sample.usrdeckweb/main.js": "1;\n"})
+        self.assertNotIn("Approved", catalogue.plugins_page(self.root))
+
     def test_a_link_has_no_files(self):
         source = "https://github.com/mia/sample"
         link = {"source": source, "commit": "a" * 40, "sha256": "b" * 64,

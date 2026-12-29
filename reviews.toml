@@ -17,6 +17,17 @@ maintainers = ["TRC-Loop"]
 # date = "2026-12-28"
 # looked_at = "All files"
 
+# The owner has approved this version, and it was tried on these systems. This does not say that a
+# person has read all files, so it is no review. `tested` can only have what entry.toml has too.
+#
+# [[approvals]]
+# id = "moon"
+# version = "1.0"
+# digest = "…"
+# by = "TRC-Loop"
+# date = "2026-12-28"
+# tested = ["linux"]
+
 # An error that is fine, for one file with one content.
 #
 # [[exceptions]]

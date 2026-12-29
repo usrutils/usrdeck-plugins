@@ -37,6 +37,7 @@ These are the same as in [entry.toml](entry.md): `id`, `name`, `kind`, `author`,
 | `artwork` | As in `entry.toml`, and with `noncommercial`, `no_changes` and `share_alike`, which are `true` when the license says so |
 | `page` | Where people can look at it |
 | `reviewed` | `version` and `date` if a person has read exactly these files, or `null` |
+| `approved` | `version`, `date` and `tested`, a list of systems, if the owner of the source has approved exactly these files and they were tried there, or `null`. It does not say that somebody has read them, so warn as you do without `reviewed` |
 | `problem` | `since` and `text` if something was found in exactly these files, or `null`. Warn people and do not install it |
 | `preview` | A [file](#files) |
 | `folder` | The folder that gets installed, such as `moon.usrdeckweb`, or `null` if there is only a link |
@@ -45,7 +46,7 @@ These are the same as in [entry.toml](entry.md): `id`, `name`, `kind`, `author`,
 
 With the kinds `compiled` and `other-app` there is only the link: `files` is empty, and `linked` has `source`, `commit`, `file` and `sha256`. The file in the link comes from its author and not from this source.
 
-The kind `included` is a plugin that is built into usrdeck. Show it as included and offer nothing to install: `folder`, `base` and `linked` are `null`, and `files` is empty. `homepage` is its page in the guide, and `id` is the name of the plugin in usrdeck. In `hosts`, the name can be `*`, which means any server.
+The kind `included` is a plugin that is built into usrdeck. Show it as included. usrdeck already has it, so there is nothing to download. Whoever removed it can add it again from there. What the installed usrdeck says about its name and version counts more than the entry. `folder`, `base` and `linked` are `null`, and `files` is empty. `homepage` is its page in the guide, and `id` is the name of the plugin in usrdeck. In `hosts`, the name can be `*`, which means any server.
 
 New kinds can come without a new `format`. Show an entry with a kind that you do not know, or leave it out, but do not install it, and go on with the others.
 

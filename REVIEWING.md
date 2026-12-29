@@ -7,14 +7,15 @@ SPDX-License-Identifier: MIT
 
 The checks find known signs. They cannot prove that a plugin is harmless, and somebody who wants to hide something can get around them. So a green check only means that you can start to read.
 
-## Two marks
+## The marks
 
 | Mark | What was done |
 |---|---|
 | **Listed** | The checks have no errors, and a person went through the [first list](#before-a-merge) |
 | **Reviewed at this version** | A person has also read [every file](#for-the-mark-reviewed) of exactly this version |
+| **Approved by usrutils** | The owner approved exactly this version, and it was [tried](#for-the-mark-approved). Nobody needs to have read every file for it, so it does not replace a review |
 
-Neither is a promise, so do not promise anything about a plugin in our name.
+None of them is a promise, so do not promise anything about a plugin in our name.
 
 ## Before a merge
 
@@ -83,6 +84,17 @@ python3 tools/catalogue.py --digest ID
 ```
 
 Add an entry to [reviews.toml](reviews.toml) in a pull request of its own. `looked_at` says what you have read. The mark counts for exactly these files, so it goes away with the next change.
+
+## For the mark approved
+
+Only the owner gives this one. It says two things: the owner wants this version in the collection, and somebody has really tried it on each of the systems in `tested`. Wine is not Windows, and "it should work" is not a test. Try at least:
+
+- [ ] a key, a small and a large widget on the touch strip
+- [ ] every setting, no settings at all, and values that make no sense
+- [ ] everything it does with presses, turns and taps, and for other widgets
+- [ ] that it works again after a restart of usrdeck
+
+Then add an `[[approvals]]` entry to [reviews.toml](reviews.toml), with the checksum from `--digest` as above. Like the other mark, it is gone after the next change of the files. Both can stand at the same version.
 
 ## An error that is fine
 
