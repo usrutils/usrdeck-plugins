@@ -9,6 +9,7 @@ import random
 import sys
 
 shown = {}
+SIDES = 6
 
 
 def send(kind, **values):
@@ -16,18 +17,31 @@ def send(kind, **values):
     print(json.dumps({"type": kind, **values}), flush=True)
 
 
-def draw(item, text):
+def draw(item):
     area = {"x": 0, "y": 0, "width": shown[item]["width"], "height": shown[item]["height"]}
     shape = {
         "type": "text",
         "area": area,
-        "text": text,
-        "size": area["height"] * 0.45,
+        "text": shown[item]["text"],
+        "size": min(area["width"], area["height"]) * 0.45,
         "color": "#ffffff",
         "bold": True,
         "align": "center",
     }
     send("draw", item=item, drawing={"shapes": [shape]})
+
+
+def is_die(sides):
+    return type(sides) is int and 2 <= sides <= 100
+
+
+def sides_of(item):
+    """A profile can come from somewhere else and have anything in it."""
+    settings = shown[item]["settings"]
+    sides = settings.get("sides") if isinstance(settings, dict) else None
+    if isinstance(sides, float) and sides.is_integer():
+        sides = int(sides)
+    return sides if is_die(sides) else SIDES
 
 
 def roll(sides):
@@ -39,10 +53,12 @@ def roll(sides):
 
 def answer(question):
     # A page can send anything, so look at it first.
-    sides = question.get("with") or 6
+    sides = question.get("with")
+    if sides is None:
+        sides = SIDES
     if question["name"] != "roll":
         result = {"error": "Dice only has roll"}
-    elif type(sides) is not int or not 2 <= sides <= 100:
+    elif not is_die(sides):
         result = {"error": "A die has 2 to 100 sides"}
     else:
         result = {"ok": roll(sides)}
@@ -54,15 +70,18 @@ def handle(message):
     if kind == "ask":
         answer(message)
     elif kind == "show":
-        shown[item] = message
-        draw(item, "?")
+        # It comes again when the item moves or gets a title. Then the number stays.
+        shown[item] = {**message, "text": shown.get(item, {}).get("text", "?")}
+        draw(item)
     elif kind == "hide":
         shown.pop(item, None)
+    elif item not in shown:
+        pass  # Something about all items, or about one that is gone
     elif kind == "settings":
         shown[item]["settings"] = message["settings"]
     elif kind in ("key-down", "tap"):
-        settings = shown[item]["settings"] or {}
-        draw(item, str(roll(int(settings.get("sides", 6)))))
+        shown[item]["text"] = str(roll(sides_of(item)))
+        draw(item)
 
 
 sys.stdin.reconfigure(encoding="utf-8")

@@ -19,7 +19,8 @@ function spanAt(now, kind) {
 }
 
 function draw() {
-  const { color, span } = usrdeck.settings;
+  const { span } = usrdeck.settings;
+  const color = CSS.supports("color", usrdeck.settings.color) ? usrdeck.settings.color : "#3fd15f";
   const now = new Date();
   const [start, end, name] = spanAt(now, span);
   const part = `${Math.floor(((now - start) / (end - start)) * 100)} %`;

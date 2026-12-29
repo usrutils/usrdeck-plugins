@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 name = "Dice"
-version = "1.0"
+version = "1.1"
 description = "Rolls a die, also for HTML widgets that ask for it."
 author = "usrutils"
 homepage = "https://github.com/usrutils/usrdeck-plugins"
