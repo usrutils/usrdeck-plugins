@@ -72,6 +72,12 @@ class Sender(PullRequestCase):
         self.html("weather", self.sent)
         self.assertIn("id", self.found(path))
 
+    def test_maintainers_agree_for_usrutils_themselves(self):
+        self.make(self.sent, author="usrutils")
+        self.assertEqual(self.found(author="owner"), set())
+        self.assertEqual(self.found(author="owner", body="From #12"), {"terms"})
+        self.assertIn("owner", self.found(author="eve"))
+
     def test_deleting(self):
         self.make(self.base)
         self.assertEqual(self.found(), set())

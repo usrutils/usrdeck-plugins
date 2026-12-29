@@ -51,13 +51,32 @@ def look_up(entry, digest, reviews, problems):
     return problem, review
 
 
-def state(entry, digest, reviews, problems):
-    problem, review = look_up(entry, digest, reviews, problems)
+def approval_of(entry, digest, settings):
+    """The approval of the owner for exactly these files, or None. It is not a review."""
+    one = next((a for a in settings.get("approvals", []) if (a.get("id"), a.get("version"), a.get("digest")) ==
+                (entry["id"], entry["version"], digest)), None)
+    if one is None:
+        return None
+    tested = one.get("tested")
+    if one.get("by") not in settings.get("maintainers", []):
+        raise SystemExit(f"reviews.toml: only a maintainer can approve {entry['id']}")
+    if not tested or not isinstance(tested, list) or set(tested) - set(entry.get("tested", [])):
+        raise SystemExit(f"reviews.toml: tested of the approval for {entry['id']} has to be systems that are in tested "
+                         "of its entry.toml")
+    return one
+
+
+def state(entry, digest, settings, problems):
+    problem, review = look_up(entry, digest, settings.get("reviews", []), problems)
     if problem:
         return mark("problem", "**Problem found. Do not install it for now**")
+    marks = []
     if review:
-        return mark("reviewed", f"Reviewed at version {md(entry['version'])}")
-    return mark("listed", "Listed")
+        marks.append(mark("reviewed", f"Reviewed at version {md(entry['version'])}"))
+    if approval := approval_of(entry, digest, settings):
+        systems = " and ".join(label for key, label in common.PLATFORMS.items() if key in approval["tested"])
+        marks.append(mark("approved", f"Approved by usrutils at version {md(entry['version'])}, tested on {systems}"))
+    return "<br>".join(marks) or mark("listed", "Listed")
 
 
 def artwork(entry):
@@ -82,7 +101,7 @@ def artwork(entry):
     return lines
 
 
-def row(entry, digest, reviews, problems):
+def row(entry, digest, settings, problems):
     name, kind = entry["id"], entry["kind"]
     linked, is_included = kind in common.LINKED, kind == "included"
     title = f"**[{md(entry['name'])}](plugins/{name})**" + ("" if is_included else f" {md(entry['version'])}")
@@ -120,28 +139,28 @@ def row(entry, digest, reviews, problems):
         lines.append(f"[Guide]({entry['homepage']}), [source]({entry['source']})")
         lines.append(mark("included", "Comes with usrdeck, nothing to install"))
         # Nobody reviews it here, but a warning has to be seen.
-        if look_up(entry, digest, reviews, problems)[0]:
+        if look_up(entry, digest, [], problems)[0]:
             lines.append(mark("problem", "**Problem found. Do not use it for now**"))
     else:
-        lines.append(state(entry, digest, reviews, problems))
+        lines.append(state(entry, digest, settings, problems))
     picture = f'<img src="plugins/{name}/{entry["preview"]}" alt="" width="300">'
     return f"| {picture} | {'<br>'.join(lines)} |"
 
 
 def read_all(root):
-    """Entries that are not hidden, reviews and problems."""
+    """Entries that are not hidden, what is in reviews.toml, and problems."""
     entries = common.load_all(root)
-    reviews = common.read_toml(root / "reviews.toml", common.MIB)[0].get("reviews", [])
+    settings = common.read_toml(root / "reviews.toml", common.MIB)[0]
     problems = common.read_toml(root / "problems.toml", common.MIB)[0].get("problems", [])
     # Out of sight while somebody looks at it, for example at a question about rights.
     for one in problems:
         if one.get("hide") is True:
             entries.pop(one.get("id"), None)
-    return entries, reviews, problems
+    return entries, settings, problems
 
 
 def plugins_page(root):
-    entries, reviews, problems = read_all(root)
+    entries, settings, problems = read_all(root)
     included = [e for e in entries.values() if e["kind"] == "included"]
     others = [e for e in entries.values() if e["kind"] != "included"]
     count = len(others)
@@ -149,7 +168,7 @@ def plugins_page(root):
     def table(some):
         some = sorted(some, key=lambda e: e["name"].lower())
         return ["| | |", "|---|---|",
-                *(row(e, common.digest(root / "plugins" / e["id"], e), reviews, problems) for e in some), ""]
+                *(row(e, common.digest(root / "plugins" / e["id"], e), settings, problems) for e in some), ""]
 
     lines = [HEAD + "# Plugins", "",
              "What the marks mean, how to install something, and what to look out for is in the "
@@ -165,8 +184,9 @@ def plugins_page(root):
             lines += [f"## {title}", "", *table(some)]
     if included:
         lines += ["## Comes with usrdeck", "",
-                  "These plugins are a part of usrdeck and made by usrutils. There is nothing to install. You find "
-                  "their actions in the editor.", "", *table(included)]
+                  "These plugins are a part of usrdeck and made by usrutils. There is nothing to install, and you find "
+                  "their actions in the editor. If you have removed one, `usrdeckctl plugin add ID` puts it back "
+                  "without a download, for example with `weather` as the ID.", "", *table(included)]
     return "\n".join(lines)
 
 
@@ -220,7 +240,7 @@ def files_at(root, commit):
 def index_page(root, commit, date, files):
     """What usrdeck reads. docs/index.md describes it, so change both, and FORMAT when an old usrdeck
     would get it wrong."""
-    entries, reviews, problems = read_all(root)
+    entries, settings, problems = read_all(root)
     plugins = []
     for name, entry in sorted(entries.items()):
         folder = common.payload_name(entry)
@@ -229,7 +249,9 @@ def index_page(root, commit, date, files):
         inside = [file for path, file in sorted(files.items()) if base and path.startswith(base)]
         if preview is None or bool(folder) != bool(inside):
             raise SystemExit(f"plugins/{name} is not in the commit {commit[:10]}. Commit it first")
-        problem, review = look_up(entry, common.digest(root / "plugins" / name, entry), reviews, problems)
+        digest = common.digest(root / "plugins" / name, entry)
+        problem, review = look_up(entry, digest, settings.get("reviews", []), problems)
+        approval = approval_of(entry, digest, settings)
         one = {key: entry[key] for key in ("id", "name", "kind", "author", "version", "description", "category",
                                            "usrdeck")}
         one |= {key: entry.get(key) for key in ("license", "homepage", "source", "account")}
@@ -243,6 +265,8 @@ def index_page(root, commit, date, files):
                           for art in entry.get("artwork", [])]
         one["page"] = f"https://github.com/{common.REPOSITORY}/tree/main/plugins/{name}"
         one["reviewed"] = {"version": entry["version"], "date": str(review.get("date", ""))} if review else None
+        one["approved"] = {"version": entry["version"], "date": str(approval.get("date", "")),
+                           "tested": approval["tested"]} if approval else None
         one["problem"] = {key: str(problem.get(key, "")) for key in ("since", "text")} if problem else None
         one |= {"preview": preview, "folder": folder, "base": base, "files": inside, "linked": entry.get("linked")}
         plugins.append(one)
