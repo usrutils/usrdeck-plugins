@@ -28,6 +28,30 @@ maintainers = ["TRC-Loop"]
 # date = "2026-12-28"
 # tested = ["linux"]
 
+[[approvals]]
+id = "dice"
+version = "1.1"
+digest = "270449db507e499ec335dc74cd43de9c4e4c6dac49d9a00dfe77f7bd673257df"
+by = "TRC-Loop"
+date = "2026-12-29"
+tested = ["linux"]
+
+[[approvals]]
+id = "moon"
+version = "1.1"
+digest = "a6782d25ff3f77f6c9d21467f328172946afca39996ade06adfc6f6b8c786f30"
+by = "TRC-Loop"
+date = "2026-12-29"
+tested = ["linux"]
+
+[[approvals]]
+id = "year"
+version = "1.1"
+digest = "2dd519fc87bb28d7eedf96431b7349cf6c2524f460c7fbcd0017aabf2069f3b1"
+by = "TRC-Loop"
+date = "2026-12-29"
+tested = ["linux"]
+
 # An error that is fine, for one file with one content.
 #
 # [[exceptions]]
