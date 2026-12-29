@@ -1,7 +1,7 @@
 id = "weather"
 name = "Weather"
 kind = "included"
-author = "TRC-Loop"
+author = "usrutils"
 version = "1-rw"
 description = "The weather at a place that you choose: now, the next hours and the next days."
 license = "EUPL-1.2"
