@@ -1,7 +1,7 @@
 id = "tidal"
 name = "Controls for Tidal"
 kind = "included"
-author = "TRC-Loop"
+author = "usrutils"
 version = "1-rw"
 description = "Shows what a Tidal app plays, and controls it from keys, dials and the touch strip."
 license = "EUPL-1.2"

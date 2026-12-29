@@ -1,7 +1,7 @@
 id = "discord"
 name = "Controls for Discord"
 kind = "included"
-author = "TRC-Loop"
+author = "usrutils"
 version = "1-rw"
 description = "Mutes you, changes volumes and shows who is in your voice channel."
 license = "EUPL-1.2"

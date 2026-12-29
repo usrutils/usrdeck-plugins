@@ -1,7 +1,7 @@
 id = "spotify"
 name = "Controls for Spotify"
 kind = "included"
-author = "TRC-Loop"
+author = "usrutils"
 version = "1-rw"
 description = "Shows what the Spotify app plays, and controls it from keys, dials and the touch strip."
 license = "EUPL-1.2"
