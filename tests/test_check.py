@@ -66,6 +66,20 @@ class Good(CheckCase):
                 self.assertError("link")
 
 
+class Sections(CheckCase):
+    def test_sections(self):
+        action = {"id": "a", "name": "A", "places": ["key"], "section": "one"}
+        section = {"id": "one", "title": "One"}
+        for sections, actions, is_good in (
+                ([section], [action], True), ([{**section, "icon": "ph-bold:dice-five"}], [action], True),
+                ([], [action], False), ([{"id": "one"}], [action], False), ([{**section, "title": "x" * 41}], [action], False),
+                ([{**section, "id": f"s{n}"} for n in range(9)], [], False), ("one", [action], False)):
+            with self.subTest(str(sections)):
+                self.native(manifest={"sections": sections, "actions": actions})
+                self.assertEqual("manifest" not in self.found("error"), is_good)
+                self.assertIn("manifest", self.found("look"))
+
+
 class Included(CheckCase):
     def errors_of(self, name="weather"):
         return {f.rule for f in check.check_plugin(self.root, name) if f.level == "error"}
