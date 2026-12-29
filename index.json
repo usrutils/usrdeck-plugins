@@ -87,6 +87,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/dice",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/dice/preview.png",
@@ -151,6 +152,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/discord",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/discord/preview.png",
@@ -194,6 +196,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/moon",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/moon/preview.png",
@@ -263,6 +266,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/openxlr",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/openxlr/preview.png",
@@ -311,6 +315,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/spotify",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/spotify/preview.png",
@@ -359,6 +364,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/tidal",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/tidal/preview.png",
@@ -409,6 +415,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/weather",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/weather/preview.png",
@@ -452,6 +459,7 @@
    "artwork": [],
    "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/year",
    "reviewed": null,
+   "approved": null,
    "problem": null,
    "preview": {
     "path": "plugins/year/preview.png",

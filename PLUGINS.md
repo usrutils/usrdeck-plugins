@@ -26,7 +26,7 @@ What the marks mean, how to install something, and what to look out for is in th
 
 ## Comes with usrdeck
 
-These plugins are a part of usrdeck and made by usrutils. There is nothing to install. You find their actions in the editor.
+These plugins are a part of usrdeck and made by usrutils. There is nothing to install, and you find their actions in the editor. If you have removed one, `usrdeckctl plugin add ID` puts it back without a download, for example with `weather` as the ID.
 
 | | |
 |---|---|
