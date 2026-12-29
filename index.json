@@ -3,9 +3,9 @@
  "note": "Written by tools/catalogue.py at each merge. Do not edit it. docs/index.md describes it",
  "name": "usrdeck-plugins",
  "homepage": "https://github.com/usrutils/usrdeck-plugins",
- "commit": "b1723bfca222f060a8716ea97f8c719d96f279afd920497000ed50229ea415e5",
- "date": "2026-12-28T21:26:37Z",
- "files": "https://raw.githubusercontent.com/usrutils/usrdeck-plugins/b1723bfca222f060a8716ea97f8c719d96f279afd920497000ed50229ea415e5/",
+ "commit": "80cd09d580a66b12cd5d7cc925dabb9da8c79ec9ed358107ae7c1e2f65a034e7",
+ "date": "2026-12-29T17:34:52Z",
+ "files": "https://raw.githubusercontent.com/usrutils/usrdeck-plugins/80cd09d580a66b12cd5d7cc925dabb9da8c79ec9ed358107ae7c1e2f65a034e7/",
  "categories": [
   {
    "id": "time",
@@ -115,6 +115,54 @@
    "linked": null
   },
   {
+   "id": "discord",
+   "name": "Controls for Discord",
+   "kind": "included",
+   "author": "TRC-Loop",
+   "version": "1-rw",
+   "description": "Mutes you, changes volumes and shows who is in your voice channel.",
+   "category": "chat",
+   "usrdeck": "1-rw",
+   "license": "EUPL-1.2",
+   "homepage": "https://deck.usrutils.org/guide/discord/",
+   "source": "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/discord",
+   "account": "Needs a Discord account and an application that you register with Discord yourself.",
+   "tags": [
+    "voice",
+    "mute",
+    "call"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [],
+   "needs": [
+    "the Discord app"
+   ],
+   "permissions": [],
+   "hosts": [
+    {
+     "name": "discord.com",
+     "why": "Signs you in when you press Connect, renews the sign-in and ends it when you sign out"
+    }
+   ],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/discord",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/discord/preview.png",
+    "size": 11986,
+    "sha256": "103b853c8f06055285b5c29db07b398db611f5d32e561364e5d3d9bdab1f2ff5"
+   },
+   "folder": null,
+   "base": null,
+   "files": [],
+   "linked": null
+  },
+  {
    "id": "moon",
    "name": "Moon",
    "kind": "html",
@@ -181,6 +229,195 @@
      "sha256": "a65dc2e399637e2d00c03484ab111bd7d7492d15b27f2719af48121081abbb45"
     }
    ],
+   "linked": null
+  },
+  {
+   "id": "openxlr",
+   "name": "Controls for OpenXLR",
+   "kind": "included",
+   "author": "TRC-Loop",
+   "version": "1-rw",
+   "description": "Volumes, mutes, outputs and the soundboard of the mixer OpenXLR.",
+   "category": "music",
+   "usrdeck": "1-rw",
+   "license": "EUPL-1.2",
+   "homepage": "https://deck.usrutils.org/guide/openxlr/",
+   "source": "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/builtin/src/openxlr",
+   "account": null,
+   "tags": [
+    "mixer",
+    "volume",
+    "mute",
+    "soundboard"
+   ],
+   "platforms": [
+    "linux"
+   ],
+   "tested": [],
+   "needs": [
+    "OpenXLR with openxlr-control"
+   ],
+   "permissions": [],
+   "hosts": [],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/openxlr",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/openxlr/preview.png",
+    "size": 7704,
+    "sha256": "935156be72783f829e3b583cbc9f6c286f1ae734ebcfd7c79f7d6bed36ed701d"
+   },
+   "folder": null,
+   "base": null,
+   "files": [],
+   "linked": null
+  },
+  {
+   "id": "spotify",
+   "name": "Controls for Spotify",
+   "kind": "included",
+   "author": "TRC-Loop",
+   "version": "1-rw",
+   "description": "Shows what the Spotify app plays, and controls it from keys, dials and the touch strip.",
+   "category": "music",
+   "usrdeck": "1-rw",
+   "license": "EUPL-1.2",
+   "homepage": "https://deck.usrutils.org/guide/spotify/",
+   "source": "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/builtin/src/player",
+   "account": "The Spotify app needs its own account. usrdeck does not ask for it.",
+   "tags": [
+    "player",
+    "cover",
+    "volume"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [],
+   "needs": [
+    "the Spotify app"
+   ],
+   "permissions": [],
+   "hosts": [
+    {
+     "name": "*",
+     "why": "Loads the picture of the cover. The player names the address"
+    }
+   ],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/spotify",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/spotify/preview.png",
+    "size": 7256,
+    "sha256": "68ea63e8c4c35117630d7929ac6fac964b608ed9c9ca5a6f542f1af1a6379145"
+   },
+   "folder": null,
+   "base": null,
+   "files": [],
+   "linked": null
+  },
+  {
+   "id": "tidal",
+   "name": "Controls for Tidal",
+   "kind": "included",
+   "author": "TRC-Loop",
+   "version": "1-rw",
+   "description": "Shows what a Tidal app plays, and controls it from keys, dials and the touch strip.",
+   "category": "music",
+   "usrdeck": "1-rw",
+   "license": "EUPL-1.2",
+   "homepage": "https://deck.usrutils.org/guide/tidal/",
+   "source": "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/builtin/src/player",
+   "account": "The app for Tidal needs its own account. usrdeck does not ask for it.",
+   "tags": [
+    "player",
+    "cover",
+    "volume"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [],
+   "needs": [
+    "the Tidal app on Windows, or TIDAL Hi-Fi or High Tide on Linux"
+   ],
+   "permissions": [],
+   "hosts": [
+    {
+     "name": "*",
+     "why": "Loads the picture of the cover. The player names the address"
+    }
+   ],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/tidal",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/tidal/preview.png",
+    "size": 5613,
+    "sha256": "eb533be5a7421de665484b52e2605d862a305dd48cd808c705716df27dfe3919"
+   },
+   "folder": null,
+   "base": null,
+   "files": [],
+   "linked": null
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "kind": "included",
+   "author": "TRC-Loop",
+   "version": "1-rw",
+   "description": "The weather at a place that you choose: now, the next hours and the next days.",
+   "category": "time",
+   "usrdeck": "1-rw",
+   "license": "EUPL-1.2",
+   "homepage": "https://deck.usrutils.org/guide/weather/",
+   "source": "https://github.com/usrutils/usrdeck/tree/5303548132a13193744c4ecad15c18d285dd46f02fbd83f8aaee069cda8bb052/crates/weather",
+   "account": "Needs no account. The free service of Open-Meteo is only for non-commercial use.",
+   "tags": [
+    "weather",
+    "rain",
+    "forecast"
+   ],
+   "platforms": [
+    "linux",
+    "windows"
+   ],
+   "tested": [],
+   "needs": [],
+   "permissions": [],
+   "hosts": [
+    {
+     "name": "api.open-meteo.com",
+     "why": "Gets the weather for the coordinates of your place, rounded to about a kilometer"
+    },
+    {
+     "name": "geocoding-api.open-meteo.com",
+     "why": "Finds places while you type a name"
+    }
+   ],
+   "parts": [],
+   "artwork": [],
+   "page": "https://github.com/usrutils/usrdeck-plugins/tree/main/plugins/weather",
+   "reviewed": null,
+   "problem": null,
+   "preview": {
+    "path": "plugins/weather/preview.png",
+    "size": 7873,
+    "sha256": "9720a6b7348cefb4dfb832a1a4d8a4bcde9b9f93f859273c663151eb18737a19"
+   },
+   "folder": null,
+   "base": null,
+   "files": [],
    "linked": null
   },
   {
